@@ -56,6 +56,26 @@ She walks to the railing and rests her hand on it.
 With her hand still on the railing, she turns to look at the river.
 ```
 
+#### やりたいことを一文で書き、2チャンクにつなげる
+
+**作りたい場面：**「画面左のミナが右手でテーブルに鍵を置き、画面右のケンに『ここに置くね』と言う。そのあと、ケンが鍵に視線を落とす。」
+
+この例では **Prompt Format = Timeline**、**Chunks = 2**、**Seconds per Chunk = 5** を選びます。初回の生成前に、次の2チャンク分をまとめて **Sequence Prompt** に貼り付けてください。
+
+```text
+[Chunk 1]
+integrated_multimodal_description: [Shot 1] A static medium shot frames Mina on screen left and Ken on screen right across a small table. Mina (S1) sets a key on the table with her right hand. Looking at Ken, she says <d>[Japanese] ここに置くね</d>. The key rests between them.
+overall_soundscape: A soft tap as the key touches the table, with quiet room tone underneath.
+non_diegetic_music: N/A
+
+[Chunk 2]
+integrated_multimodal_description: [Shot 1] The same static shot continues. The key rests on the table between Mina on screen left and Ken on screen right. Ken lowers his gaze from Mina to the key. Mina watches him.
+overall_soundscape: The quiet room tone continues.
+non_diegetic_music: N/A
+```
+
+鍵を置く動作、鍵が触れる音、ミナのセリフはすべてChunk 1で完了します。Chunk 2は鍵がすでにテーブルの上にある状態から始め、ケンの視線を次の動きとして書きます。話者と話し方は `<d>…</d>` の外に、言語タグと実際のセリフは内側に書きます。
+
 ### 2. 秒数 — `Prompt Format = Timeline`
 
 Samplerで設定した尺に合わせて、動画の先頭からの時間範囲を書きます。

@@ -56,6 +56,26 @@ She walks to the railing and rests her hand on it.
 With her hand still on the railing, she turns to look at the river.
 ```
 
+#### From one sentence to two chunks
+
+**Your idea:** “Mina, on the left, sets a key on the table with her right hand and tells Ken, on the right, ‘ここに置くね’. Ken then looks down at the key.”
+
+Set **Prompt Format = Timeline**, **Chunks = 2**, and **Seconds per Chunk = 5** for this example. Before the first run, paste both chunks into **Sequence Prompt**.
+
+```text
+[Chunk 1]
+integrated_multimodal_description: [Shot 1] A static medium shot frames Mina on screen left and Ken on screen right across a small table. Mina (S1) sets a key on the table with her right hand. Looking at Ken, she says <d>[Japanese] ここに置くね</d>. The key rests between them.
+overall_soundscape: A soft tap as the key touches the table, with quiet room tone underneath.
+non_diegetic_music: N/A
+
+[Chunk 2]
+integrated_multimodal_description: [Shot 1] The same static shot continues. The key rests on the table between Mina on screen left and Ken on screen right. Ken lowers his gaze from Mina to the key. Mina watches him.
+overall_soundscape: The quiet room tone continues.
+non_diegetic_music: N/A
+```
+
+The key lands once in Chunk 1. Its tap and Mina’s line belong there. Chunk 2 opens with the key already on the table and gives Ken the next action. Keep the speaker and delivery outside `<d>…</d>`. Put the language tag and the exact spoken words inside.
+
 ### 2. Time ranges — `Prompt Format = Timeline`
 
 Use time ranges measured from the start of the video and aligned with the chunk duration set in the Sampler.
