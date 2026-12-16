@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — Core Model Sparse Attention and Review continuation
+
+Recognize the Core **Model Sparse Attention** (`BlockSparseAttention`) patch in the Run Storage model identity. Its closures hold the model's own blocks and per-run statistics, so every Run was marked non-reusable and the next Review queue stopped with "Regenerate From Chunk N is beyond the accepted prefix (0 chunks)". The identity now records the method, its settings, the patched block paths and the loaded Core source. Logging and statistics are excluded. Changing a sparse setting or updating Core starts a new lineage. Runs without the patch keep their previous identity.
+
 ## 3.10.4 — KJ Preview Override and Review continuation
 
 Added an audited KJ Preview Override profile for Core 0.46.0 and 0.46.2. Disconnected the Turbo Sample’s preview VAE inputs. See the [release notes](docs/RELEASE_NOTES_V3104.md) for CPU, JavaScript and two-queue GPU results.

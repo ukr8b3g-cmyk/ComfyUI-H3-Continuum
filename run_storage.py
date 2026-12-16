@@ -39,6 +39,7 @@ from .branch_provenance import (
 )
 from .constants import CONTINUUM_ACTUAL_PREFIX_STEPS, continuity_storage_mode
 from .spectrum_signature import spectrum_binding_signature
+from .sparse_attention_signature import observe_sparse_attention_options
 from .preview_override_signature import (
     PREVIEW_REUSE_REASONS, observe_model_wrappers, preview_override_reuse_reasons,
 )
@@ -930,6 +931,14 @@ def _observe_model_options(options):
     return observed, safe
 
 
+def _observe_attention_override(value):
+    try:
+        adapted = _core_attention_override(value)
+    except Exception:
+        adapted = None
+    return _observe(value) if adapted is None else adapted
+
+
 def _observe_attention_model_options(options):
     transformer = options.get("transformer_options")
     if not isinstance(transformer, dict) or "optimized_attention_override" not in transformer:
@@ -963,7 +972,8 @@ def _model_signature(model: Any, legacy_fingerprint: str) -> tuple[dict[str, Any
     transformer.pop("h3_continuum_join_context", None)
     if "transformer_options" in observed_options:
         observed_options["transformer_options"] = transformer
-    observed_options, options_safe = _observe_model_options(observed_options)
+    observed_options, options_safe = observe_sparse_attention_options(
+        observed_options, _observe_model_options, _observe_attention_override, inner)
     weights: list[dict[str, Any]] = []
     weights_safe = True
     try:
