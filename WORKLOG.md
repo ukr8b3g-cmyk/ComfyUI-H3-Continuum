@@ -1,5 +1,11 @@
 # Public development log
 
+## 2026-12-17 — Core Model Sparse Attention Take reuse
+
+Reproduced the second-queue Review stop on CPU with a real Core ModelPatcher patched by `BlockSparseAttention`: the model signature was stable but unsafe, because the generic observer truncated the patch's self-referencing override set and refused the H3 blocks captured by the block patches. Added a bounded adapter for that patch only. CPU tests cover the H3 block-patch and generic chunked paths, a Core attention backend underneath, stability after runtime statistics change, identity changes for each setting, and refusal of a foreign block or unknown patch field. GPU and browser acceptance were not run.
+
+Browser verification still stopped on the second queue. The recorded Runs showed the adapter never matched: `nodes.load_custom_node` names a `comfy_extras` module by its file path, not `comfy_extras.nodes_sparse_attention`. The adapter now identifies the module by its `comfy_extras/nodes_sparse_attention.py` file and records path-independent callable names. The CPU tests load the module both through the Core path-name scheme and as a package; the Core-loader cases fail with the previous adapter. A check with the real Core loader marks the patched model reusable.
+
 ## 2026-11-28 — Issue #42 GPU verification
 
 Added an audited KJ Preview Override profile for Core 0.46.0 and 0.46.2. Disconnected the Turbo Sample’s preview VAE inputs. See the [release notes](docs/RELEASE_NOTES_V3104.md) for CPU, JavaScript and two-queue GPU results.
