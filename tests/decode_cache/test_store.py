@@ -25,6 +25,29 @@ def put(store, key, x, stream="video"):
     return store.put(key, x, stream, {}, (), store.epoch)
 
 
+@pytest.mark.parametrize("mode", ["RAM", "Auto"])
+def test_oversized_insertion_does_not_evict_working_entries(store, mode):
+    store.configure(mode, 64, 8192, 0)
+    store.max_entries = 1
+    put(store, "original", torch.ones(8))
+    put(store, "too-large", torch.ones(4096))
+    assert store.get("too-large") is None
+    assert torch.equal(store.get("original")[0], torch.ones(8))
+
+
+def test_hot_entry_prunes_dead_weakrefs_but_keeps_every_live_mapping(store):
+    held = put(store, "hot", torch.ones(8))[0]
+    for _ in range(256):
+        assert store.get("hot") is not None
+    entry = store.entries["hot"]
+    assert len(entry.leases) <= 64
+    store.clear()
+    assert entry.path.exists() and torch.equal(held, torch.ones(8))
+    del held
+    gc.collect()
+    assert store.stats()["pending_delete_files"] == 0 and not entry.path.exists()
+
+
 @pytest.mark.parametrize("mode", ["Auto", "RAM"])
 def test_hit_bit_exact_mutation_isolation(store, mode):
     store.configure(mode, MiB, MiB, 0)

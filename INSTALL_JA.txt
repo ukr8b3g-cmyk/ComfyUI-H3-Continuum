@@ -1,131 +1,27 @@
-ComfyUI-H3-Continuum 3.10.4 — KJ Preview Override and Review continuation
-外部固定シードでのReviewと、未接続欄に古い指定を残した参照画像に対応しました。
-検証結果と更新方法は docs/RELEASE_NOTES_V3103.md を参照してください。
+H3 Continuum 4.0.0 — V4ワークフローの導入
 
-ComfyUI-H3-Continuum 3.10.2 — Review history and regeneration hotfix
-Preserve finalized Takes after interrupted continuation; validate Review targets.
-Retain linked Run Storage intent; secure Manager UUID fallback on HTTP LAN pages.
-Store accepted Second Pass video on CPU; First Pass audio passthrough retained.
-CPU/JS: 2248 passed / 2 skipped / 0 failed; zero CUDA initialization attempts.
-Offline twelve-node/layout PASS. No new live-browser or GPU acceptance.
-Existing Takes/workflows and Sampling v6 safety retained; no data migration.
-GitHub only; Registry resubmission held pending the 3.10.0 manual review.
-Update package, restart ComfyUI, hard-refresh browser; keep existing data.
-Scope and limits: docs/RELEASE_NOTES_V3102.md
+標準版とPika版はComfyUI標準ノードとContinuumで使用できます。Accelerator版は追加ノードが必要です。
+モデル名、配布元、配置先、実際の接続画面は docs/V4_WORKFLOWS_JA.md を参照してください。
 
-Historical package records follow.
-------------------------------------------------------------------------
-ComfyUI-H3-Continuum 3.10.1 — Project Manager refusal messages
-Actual refusal reasons; localized messages for genuine revision conflicts only.
-CPU/JS: 2214 passed / 2 skipped / 0 failed; zero CUDA initialization attempts.
-Chrome English/Japanese: revision conflict and duplicate Run reason confirmed.
-Existing Takes/workflows and Sampling v6 safety retained. No new GPU generation.
-GitHub only; Registry submission held pending the 3.10.0 manual review.
-Fully restart ComfyUI and hard-refresh browser after updating.
-Scope: docs/RELEASE_NOTES_V3101.md
+1. MiniMax H3と使用する量子化形式に対応するComfyUIを用意します。検証はCore 0.50.0で行いました。
+2. このパッケージを ComfyUI/custom_nodes/ComfyUI-H3-Continuum/ に配置します。
+   __init__.py、version.py、web/ が同じ階層にあることを確認してください。
+   旧版を退避する場合は custom_nodes の外に置き、複数の版を同時に読み込ませないでください。
+3. モデルを配置します。すでに共有フォルダーを使っているときは各ローダーで実際のファイルを選んでください。
+4. ComfyUIを完全に再起動し、起動ログの H3 Continuum 4.0.0 loaded を確認します。
+   ブラウザーはCtrl+F5で再読み込みしてください。
+5. examples/workflows/MiniMax_H3_Continuum_V4.zip を展開し、input/ 内の画像を ComfyUI/input/ へ置きます。
+   展開したJSONを新しいキャンバスで開いてください。ZIPの読み込みは不要です。
+6. 氷上の作例には examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip を同様に展開して使います。
+   通常版Singularity RawとPika H3 Flex Ref2VA、Kitchen対応環境が必要です。Full Runを1回実行します。
+7. Accelerator版は examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.zip です。
+   KJNodes、MiniMax H3 Accelerator、Kitchen対応環境と、通常版Raw Ref2VA、別のLightX2V LoRAを使用します。
 
-Historical package records follow.
-------------------------------------------------------------------------
-ComfyUI-H3-Continuum 3.10.0 — Project / Take Manager V1.2
-Optional default-OFF panel; no new graph node or workflow rewiring.
-CPU/JS: 2210 passed / 2 skipped / 0 failed; zero CUDA initialization attempts.
-Chrome save/reload and four dedicated Manager GPU Queues passed.
-Original prefix/Takes preserved; independent trial starts a new Run.
-Illustrated English/Japanese instructions: README.md / README_JA.md.
-Update, restart ComfyUI, hard-refresh browser. Keep existing Takes/workflows.
-Scope and limits: docs/RELEASE_NOTES_V3100.md
+V4でも画面上のSampler V3.9とReference Images V3.9は従来の名前です。
+既存のワークフローと保存済みTakeを使う場合は、これまでのモデルと外部ノードを維持してください。
+ComfyUI/output/h3_continuum/runs/ は削除・上書きしないでください。
 
-Historical package records follow.
-------------------------------------------------------------------------
-ComfyUI-H3-Continuum 3.9.12 — Reference Plan Inspector refresh
-CPU/JS: 2148 passed / 2 skipped / 0 failed / 0 expected failures.
-Chrome save/reload and targeted GPU-generated Plan invalidation confirmed.
-Existing Takes and official workflows retained; generation/storage unchanged.
-Restart ComfyUI and hard-refresh browser; no new Run required for this UI fix.
-Conditions, first-attempt resource error and limits: docs/RELEASE_NOTES_V3912.md
-
-Historical package records follow; their counts describe their own versions.
-------------------------------------------------------------------------
-ComfyUI-H3-Continuum 3.9.11 — Spectrum signature stability
-CPU/JS: 2139 passed / 2 skipped / 2 known Inspector xfailed; unexpected failures 0.
-Targeted Spectrum + Kitchen browser/GPU: Review enabled; Chunk 1 retained,
-Chunk 2 generated (1 reused / 1 new); both audio/video outputs fully decoded.
-Existing Takes and official workflows retained. Unknown-code reuse remains refused.
-Restart ComfyUI, hard-refresh browser, and check a new unique Run.
-Scope, limits and separate MP4-menu workaround: docs/RELEASE_NOTES_V3911.md
-
-Historical package records follow; their test counts describe their own versions.
-------------------------------------------------------------------------
-ComfyUI-H3-Continuum 3.9.9 — public KJ / Review continuation
-CPU 2075 passed / 2 skipped / 2 known xfailed; upstream KJ GPU and installed local-KJ browser Continue PASS.
-既存Take・Workflowは維持。更新後は再起動・ブラウザー再読込。旧unsafe/v5は自動変換しません。
-対応条件と検証範囲: docs/RELEASE_NOTES_V399.md / docs/KJ_PREVIEW_OVERRIDE_V398.md
-
---- Historical package record (unchanged) ---
-3.9.8: 監査済みKJ Model Preview Overrideの画像保持後のChunk継続を修正。対応条件・検証範囲：docs/KJ_PREVIEW_OVERRIDE_V398.md
-
---- 現行パッケージのインストール案内 ---
-ComfyUI-H3-Continuum 3.9.12 — V3.9 / V3.8X2 インストール
-
-**最新版パッケージは3.10.4です。** 固定版のGitHub配布は下表を参照してください。Registryの公開状態は別に確認します。
-
-| バージョン | Release | カスタムノード本体ZIP | SHA-256チェックサム |
-| --- | --- | --- | --- |
-| 3.10.4 | [Release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.10.4) | [ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.10.4/ComfyUI-H3-Continuum-v3.10.4.zip) | [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.10.4/SHA256SUMS.txt) |
-| 3.10.3 | [Release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.10.3) | [ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.10.3/ComfyUI-H3-Continuum-v3.10.3.zip) | [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.10.3/SHA256SUMS.txt) |
-| 3.10.2 | [Release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.10.2) | [ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.10.2/ComfyUI-H3-Continuum-v3.10.2.zip) | [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.10.2/SHA256SUMS.txt) |
-| 3.10.1 | [Release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.10.1) | [ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.10.1/ComfyUI-H3-Continuum-v3.10.1.zip) | [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.10.1/SHA256SUMS.txt) |
-| 3.10.0 | [Release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.10.0) | [ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.10.0/ComfyUI-H3-Continuum-v3.10.0.zip) | [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.10.0/SHA256SUMS.txt) |
-| 3.9.12 | [Release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.9.12) | [ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.12/ComfyUI-H3-Continuum-v3.9.12.zip) | [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.12/SHA256SUMS.txt) |
-| 3.9.8 | [Release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.9.8) | [ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.8/ComfyUI-H3-Continuum-v3.9.8.zip) | [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.8/SHA256SUMS.txt) |
-| 3.9.7 | [Release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.9.7) | [ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.7/ComfyUI-H3-Continuum-v3.9.7.zip) | [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.7/SHA256SUMS.txt) |
-| 3.9.6 | [Release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.9.6) | [ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.6/ComfyUI-H3-Continuum-v3.9.6.zip) | [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.6/SHA256SUMS.txt) |
-| 3.9.5 | [Release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.9.5) | [ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.5/ComfyUI-H3-Continuum-v3.9.5.zip) | [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.5/SHA256SUMS.txt) |
-| 3.9.4 | [Release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.9.4) | [ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.4/ComfyUI-H3-Continuum-v3.9.4.zip) | [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.4/SHA256SUMS.txt) |
-| 3.9.3 | [Release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.9.3) | [ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.3/ComfyUI-H3-Continuum-v3.9.3.zip) | [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.3/SHA256SUMS.txt) |
-| 3.9.2 | [Release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.9.2) | [ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.2/ComfyUI-H3-Continuum-v3.9.2.zip) | [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.9.2/SHA256SUMS.txt) |
-
-元の[3.9.2 Source ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/archive/refs/tags/v3.9.2.zip)は従来のタグから取得できます。本体ZIPと公式Workflow ZIPは別の配布物です。
-
-3.9.12は参照割り当て変更後のInspector更新を修正します。対応条件と検証範囲は docs/RELEASE_NOTES_V3912.md を参照してください。KJ Preview Overrideを併用する場合は、VAE／Audio VAE未接続・Tiny VAE noneなどの対応条件も維持します。KJNodes全般への対応ではありません。
-
-現在3.10.4のRegistry送信は手動レビュー待ちで保留中です。現時点では上表のGitHub ZIP、またはGit導入のリポジトリ更新を使用してください。Registry公開が再開され3.10.4の掲載を確認できた場合に限り、Managerの版選択または `comfy node install comfyui-h3-continuum@3.10.4` を使用できます。更新後はComfyUIを完全に再起動し、Ctrl+F5でブラウザーを更新してください。既存Run／Take・Workflowを保持し、新規Runや履歴削除は不要です。旧unsafe履歴は引き続き再利用不可です。
-
-3.9.3は一時ストレージの保存先設定と状態表示・未使用削除を追加した版です。V3.9ノードと3.9.1／3.9.2のWorkflowはそのまま使用できます。旧v5 Takeと履歴は読めますが、新しいv6生成の前半には再利用できません。新規Full VideoまたはStart again from Chunk 1で開始してください。新しいGitHub Release／Registry公開は別工程で、過去のRelease／tagは残します。V3.8X2 WorkflowをV3.9へ自動変換せず、別々のWorkflowとして保存してください。保存済みRun／Takeも自動移行しません。
-
-1. ComfyUIを終了します。
-2. 既存の `ComfyUI-H3-Continuum` を更新する場合は、作業中のworkflowとRun Storageを先に退避します。
-3. ZIPを展開し、`ComfyUI-H3-Continuum` フォルダーを `ComfyUI/custom_nodes/` に配置します。
-4. ComfyUIを再起動します。旧UIが残る場合はブラウザをハードリロードします。
-
-インストール先は、使用しているComfyUIの `custom_nodes/ComfyUI-H3-Continuum/` です。
-
-PowerShellによる自動インストール:
-`install_windows.ps1`
-
-現行ソースの登録IDは計12件です。以下の旧V3.8基本7件（旧Audio／Video Loader 2件を含む）に、Reference Images、Decode Cache Helper、Video Adapterを加えたV3.8X2の10件と、V3.9 Sampler／Reference Images V3.9の2件です。旧Audio／Video Loaderは新規Workflowでは推奨しません。
-
-- H3 Continuum Sampler V3.8
-- H3 Continuum Reference Audios
-- H3 Continuum Finalize
-- H3 Continuum Load Image
-- H3 Continuum Load Audio
-- H3 Continuum Load Video
-- H3 Continuum Second Pass
-
-V3.8X2公式Workflowの標準経路は、Sampler V3.8 → Decode Cache Helper → Finalize → Core Create Video → Core Save Videoです。V3.9公式はSampler V3.9とReference Images V3.9ヘルパーを使用し、残りの出力経路は同様です。Hi-Res Fixは標準経路に含みません。サイズは `Size Source = First Image`（初期画像がある場合）または `Manual`（Width / Heightを入力）で指定します。
-
-Workflowは `examples/workflows/MiniMax_H3_Continuum_V39.json` と `examples/workflows/MiniMax_H3_Continuum_V38X2.json` を別々に用意し、Templatesにも2件表示します。V3.8X2標準ZIPには両JSONを同梱し、V3.9単独ZIPも残します。ZIPはWorkflow用で、カスタムノード本体のインストーラーではありません。V3.9公式はユーザー指定JSONを無改変で採用した32ノード／39リンク、First Image＋Draft 0.30 MP、2×10秒のGenerate Full Video（保存値はFull Run）です。First Image Loaderは有効なので、Queue前に自分の画像を選んでください。Reference-onlyならFirst ImageをOFFにし、Size SourceをManualへ切り替えます。保存済み480×640はManual時のみ有効です。画像Loader 1～6は接続済み・初期Bypassで、7～9は必要な場合に画像Loaderを追加接続します。Sequence Promptは空欄なので実行前に入力してください。SpectrumとTurbo LoRAは初期OFFです。完全なgraphにはSpectrum、rgthree、KJNodesを別途導入してください。ComfyUI-Easy-Useは不要です。モデルや画像・音声は同梱しません。
-
-最小確認:
-- chunks: 2 または 3
-- chunk_seconds: 5.0
-- continuity: Balanced — 22 frames
-- Sequence Prompt: Text (Multiline)を接続
-- V3.8X2／V3.9公式Workflowでは内蔵Decode Cache Helper、Finalize、Core Create Video／Save Videoの接続を維持
-- Reference Audioを複数使う場合は `H3 Continuum Reference Audios` helperへ最大3本を接続
-- V3.9のチャンク別Reference Imageは `H3 Continuum Reference Images V3.9` で割り当て、Sampler V3.9へ1本接続
-
-`pyproject.toml`の依存宣言はComfyUI >=0.32.0です。3.9.12の限定検証はComfyUI 0.42.1を使用しました。正確な条件と未確認範囲は docs/RELEASE_NOTES_V3912.md を参照してください。全Workflowの保存・再読込や全環境のGPU受入、Registryの検査承認を意味するものではありません。
-
-同一機能の旧フォルダーや旧Manager導入版を重複配置しないでください。V3.7以前のNode IDを使う保存workflowは、その対応Release/tagで開いてください。
+4.0.0の入手先はGitHub Releaseです。Registryへの再送信は保留しています。
+README_JA.md と docs/RELEASE_NOTES_V400.md に今回の確認範囲を記載しています。
+旧版の資料は docs/PREVIOUS_VERSIONS.md にまとめました。
+旧版の導入記録 https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/blob/907e7282ce1d6f6efc7d3bdf7d19414238f43a0d/INSTALL_JA.txt

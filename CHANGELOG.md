@@ -1,5 +1,17 @@
 # Changelog
 
+## 4.0.0 — V4 workflows and reliable continuation
+
+- Added a five-second DaSiWa GXS3 v6 example with Pika and a [reproducible prompt](docs/V4_SAMPLES.md#dasiwa).
+- Added Standard, Singularity + Pika and Accelerator examples with their own input images. V4 is the workflow family for package 4.x. The registered V3.9 nodes and the earlier workflow files stay compatible.
+- Reorganized both quick starts around a first two-chunk run, named Takes and a separate [archive](docs/PREVIOUS_VERSIONS.md). See the [release notes](docs/RELEASE_NOTES_V400.md) for the GPU conditions and remaining limits.
+
+- Preserve committed Takes when a saved Run or revision is temporarily inaccessible. Retry short read conflicts, stop safely on persistent errors and recover from incomplete lock writes.
+- Check the optional MiniMax H3 Accelerator 1.1.0 implementation, preset and effective wrapper order before Take reuse. Unsupported implementations can still generate. No new node, connection or required dependency.
+- Show the active external seed source in Review and avoid evicting useful cached entries for an oversized item.
+- Recognize the standard Python 3.12 Kitchen INT8 dataclass wrapper, Spectrum 0.2.30 and three audited KJ Preview Override combinations with the reviewed Core 0.50 dispatcher. The preview profile still excludes VAE inputs and Tiny VAE.
+- Warn when older audited Spectrum builds encounter the new H3 Core interface or a known QuantFunc native H3 backend receives a continuation mask. No automatic backend changes or promotion of read-only Takes.
+
 ## 3.10.4 — KJ Preview Override and Review continuation
 
 Added an audited KJ Preview Override profile for Core 0.46.0 and 0.46.2. Disconnected the Turbo Sample’s preview VAE inputs. See the [release notes](docs/RELEASE_NOTES_V3104.md) for CPU, JavaScript and two-queue GPU results.

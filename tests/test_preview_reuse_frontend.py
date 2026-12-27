@@ -4,6 +4,7 @@ import pytest
 @pytest.mark.parametrize("case", [
     "v6 read-only reports saved preview source and keeps actions disabled",
     "preview setting remedies preserve generation VAE guidance",
+    "unverified Accelerator explains the reuse restriction without editing the Take",
     "missing compatibility metadata is not mislabeled v5 or a known KJ error",
     "unknown saved reasons do not expose paths or unbounded text",
     "history reasons follow the selected Take rather than the canonical revision",

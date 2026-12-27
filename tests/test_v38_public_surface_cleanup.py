@@ -197,6 +197,18 @@ def test_registry_manifest_matches_every_declared_source_file():
         "examples/MiniMax_H3_Continuum_V39_Turbo_Sample.json",
         "examples/workflows/MiniMax_H3_Continuum_V39_Turbo_Sample.json",
         "examples/workflows/MiniMax_H3_Continuum_V39_Turbo_Sample.zip",
+        "examples/MiniMax_H3_Continuum_V4.json",
+        "examples/MiniMax_H3_Continuum_V4.jpg",
+        "examples/MiniMax_H3_Continuum_V4_Pika.jpg",
+        "examples/MiniMax_H3_Continuum_V4_Accelerator.jpg",
+        "examples/workflows/MiniMax_H3_Continuum_V4.json",
+        "examples/workflows/MiniMax_H3_Continuum_V4.zip",
+        "examples/MiniMax_H3_Continuum_V4_Pika.json",
+        "examples/MiniMax_H3_Continuum_V4_Accelerator.json",
+        "examples/workflows/MiniMax_H3_Continuum_V4_Pika.json",
+        "examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.json",
+        "examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip",
+        "examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.zip",
         "examples/MiniMax_H3_Continuum_V38X2.json",
     }
 

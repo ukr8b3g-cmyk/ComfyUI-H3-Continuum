@@ -131,6 +131,44 @@ def test_release_keeps_changed_owner_and_releases_guard(tmp_path):
     lock.release()
 
 
+@pytest.mark.parametrize("failure", ["write", "short", "zero", "sync"])
+def test_failed_owner_creation_is_retryable_without_deleting_foreign_marker(tmp_path, monkeypatch, failure):
+    path = tmp_path / ".lock"
+    real = os.write
+    lock = rs._RunLock(path)
+    def failed(*args):
+        raise OSError("disk full")
+    with monkeypatch.context() as patch:
+        if failure == "sync":
+            patch.setattr(os, "fsync", failed)
+        elif failure == "short":
+            patch.setattr(os, "write", lambda fd, data: real(fd, data[:7]))
+        else:
+            patch.setattr(os, "write", failed if failure == "write" else lambda fd, data: 0)
+        if failure == "short":
+            lock.acquire()
+            assert rs._read_json(path)["token"] == lock.token
+            lock.release()
+        else:
+            with pytest.raises(OSError):
+                lock.acquire()
+    assert not path.exists()
+    lock.acquire()
+    lock.release()
+
+
+def test_failed_sync_does_not_remove_replaced_owner(tmp_path, monkeypatch):
+    path = tmp_path / ".lock"
+    def changed(fd):
+        path.write_bytes(b"foreign owner")
+        raise OSError("sync failed")
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "fsync", changed)
+        with pytest.raises(OSError):
+            rs._RunLock(path).acquire()
+    assert path.read_bytes() == b"foreign owner"
+
+
 def test_process_exit_releases_guard_and_recovers_owner(tmp_path):
     root = Path(rs.__file__).parent
     script = '''

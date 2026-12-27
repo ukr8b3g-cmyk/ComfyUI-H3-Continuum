@@ -737,6 +737,14 @@ function setReviewSeedControlFixed(node) {
     return String(control.value || "").toLowerCase() === "fixed";
 }
 
+function hasActiveSeedSource(node) {
+    const slot = node.inputs?.find(input => input.name === "base_seed" && input.link != null);
+    const graph = node.graph || app.graph;
+    const origin = slot && graph?.links?.[slot.link]?.origin_id;
+    const source = origin != null && graph?.getNodeById?.(origin);
+    return !!source && ![2, 4].includes(Number(source.mode));
+}
+
 function requireFixedSeedForReview(node, submittedSeed, output) {
     if (!isModernSamplerClass(node.comfyClass)) return;
     if (findWidget(node, GENERATION_MODE_WIDGET)?.value !== GENERATION_MODE_REVIEW) return;
@@ -747,13 +755,7 @@ function requireFixedSeedForReview(node, submittedSeed, output) {
     if (Array.isArray(submittedSeed) && submittedSeed.length === 2
             && Number.isInteger(submittedSeed[1]) && submittedSeed[1] >= 0
             && Object.hasOwn(output, submittedSeed[0])) return;
-    if (Number.isInteger(submittedSeed)) {
-        const slot = node.inputs?.find(input => input.name === "base_seed" && input.link != null);
-        const graph = node.graph || app.graph;
-        const origin = slot && graph?.links?.[slot.link]?.origin_id;
-        const source = origin != null && graph?.getNodeById?.(origin);
-        if (source && ![2, 4].includes(Number(source.mode))) return;
-    }
+    if (Number.isInteger(submittedSeed) && hasActiveSeedSource(node)) return;
     throw new Error(
         "H3 Continuum V3.8: Run = Review Each Chunk requires "
         + "Control After Generate = fixed. This keeps Base Seed unchanged so the "
@@ -810,7 +812,8 @@ function readySummary(node) {
     const controlAfterGenerate = String(
         baseSeedControlWidget(node)?.value || "",
     ).toLowerCase();
-    if (reviewing && controlAfterGenerate !== "fixed") {
+    const externalSeed = reviewing && hasActiveSeedSource(node);
+    if (reviewing && !externalSeed && controlAfterGenerate !== "fixed") {
         return {
             headline: "Set Control After Generate to fixed",
             detail: "Review Each Chunk must keep Base Seed unchanged between Queue runs.",
@@ -824,7 +827,8 @@ function readySummary(node) {
         : `Manual ${manualSizeLabel(node)}`;
     return {
         headline: "Ready to Queue",
-        detail: `${duration} • ${output}${reviewing ? " • Review each chunk" : ""}`,
+        detail: `${duration} • ${output}${reviewing ? " • Review each chunk" : ""}`
+            + (externalSeed ? " • External seed — keep its value unchanged to continue." : ""),
     };
 }
 
@@ -1686,6 +1690,8 @@ function takeReadOnly(item) {
 }
 
 const TAKE_REUSE_REASON_HELP = new Map([
+    ["MiniMax H3 Accelerator implementation or configuration could not be verified",
+        "Generation is available. Check the Accelerator version or bypass it in a workflow copy and test a new Run."],
     ["KJ/Core preview implementation is outside the audited source profiles",
         "Bypass KJ Model Preview Override in a workflow copy, then test a new Run."],
     ["KJ preview VAE/Audio VAE or Tiny VAE is outside the supported configuration",

@@ -20,7 +20,7 @@ const scope = { require, process, console, __dirname: path.join(ROOT, 'tests'),
 const prefix = harness.slice(0, marker)
     .replace('globalThis:null,', 'globalThis:null,document,')
     .replace('reviewSettingsChanged,synchronizeReviewQueue};',
-        'reviewSettingsChanged,reviewSettingsSnapshot,synchronizeReviewQueue};');
+        'reviewSettingsChanged,reviewSettingsSnapshot,synchronizeReviewQueue,readySummary};');
 vm.runInNewContext(prefix + '\nglobalThis.fixtures={environment,project};', scope);
 const { environment, project } = scope.fixtures;
 const results = [];
@@ -234,8 +234,12 @@ async function publishPlan(e, n, promptId, text) {
     for (const nodeClass of ['H3ContinuumSamplerV38','H3ContinuumSamplerV39']) {
         await test(`${nodeClass} Review checks the effective seed input`, async e => {
             const n = e.makeNode(312, 'fixture', nodeClass);
+            await e.load(n, project(1, 3));
+            for (const name of ['model','clip','video_vae','sampler','sigmas']) n.inputs.push({name,link:100});
+            e.w(n, 'chunks').value = 3;
             e.w(n, 'generation_mode').value = 'Review Each Chunk';
             e.w(n, 'control_after_generate').value = 'randomize';
+            assert.match(e.f.readySummary(n).headline, /fixed/);
             const submit = async (seed, extra = {}) => e.api.queuePrompt(0, { output: {
                 ...extra, [n.id]: { class_type: n.comfyClass, inputs: { ...(await e.inputs(n)), base_seed: seed } }
             } });
@@ -247,6 +251,15 @@ async function publishPlan(e, n, promptId, text) {
             e.app.graph._nodes.push(source);
             n.inputs.push({ name: 'base_seed', link: 95 });
             e.app.graph.links[95] = { origin_id: 901, origin_slot: 0 };
+            assert.equal(e.f.readySummary(n).headline, 'Ready to Queue');
+            assert.match(e.f.readySummary(n).detail, /External seed/);
+            source.mode = 4;
+            assert.match(e.f.readySummary(n).headline, /fixed/);
+            source.mode = 0;
+            const originalWidgets = n.widgets;
+            n.widgets = n.widgets.filter(w => w.name !== 'control_after_generate');
+            assert.match(e.f.readySummary(n).detail, /External seed/);
+            n.widgets = originalWidgets;
             const upstream = { '901': { class_type: 'PrimitiveInt', inputs: { value: 777 } } };
             const q = await submit(['901', 0], upstream);
             await e.emit('execution_success', { prompt_id: q.prompt_id });

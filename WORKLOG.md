@@ -1,5 +1,19 @@
 # Public development log
 
+## 4.0.0 — V4 examples and compatibility review
+
+- Aligned the new workflow family with the package major version while retaining V3.9 display labels, public IDs and all existing workflow bytes.
+- Packaged the five-second skating shot with Singularity Raw, Pika H3 Flex Ref2VA and six LCM steps. Added a separate five-second DaSiWa GXS3 v6 portrait with the same Pika schedule. The other three gallery clips use official weights without a LoRA.
+- Prepared Standard and Accelerator ZIPs with original input images. Checked Chrome serialization after loading and reopening both examples.
+- Verified the saved Chunk 1 prefix and continuation with Accelerator removed and with Balanced, including a two-person exchange. Recorded the model and external LoRA separately in the [V4 guide](docs/V4_WORKFLOWS.md).
+
+- Rechecked Windows sharing violations and interrupted lock writes with saved Review history. A failed read cannot be used to initialize an empty history. No conversion of saved Takes.
+- Added an optional reuse audit for MiniMax H3 Accelerator 9ced63c0434f. Evaluated all three presets on CPU with and without Spectrum. Older unverified Accelerator Takes are preserved without automatic promotion.
+- Matched Review seed guidance to the existing queue check. Pruned expired disk cache references and checked individual item sizes before eviction.
+- Added Python 3.12 and 3.13 implementation audits for Spectrum 0.2.30 and kept the existing 0.2.26 and 0.2.29 profiles. Isolated the Kitchen thread binding check to the CPython 3.12 dataclass representation.
+- Reviewed KJ preview sources 23f49793, 4cb77779 and 54902eef (normalized SHA-256 prefixes) with Core preview 572f6224 and dispatcher 55f2ec31. Each profile binds its own companion sources.
+- Added advisory-only diagnostics for old Spectrum interfaces and the masked path of QuantFunc f60aa0c4. The latter uses source identification only. Native execution and GPU generation remain unverified.
+
 ## 2026-11-28 — Issue #42 GPU verification
 
 Added an audited KJ Preview Override profile for Core 0.46.0 and 0.46.2. Disconnected the Turbo Sample’s preview VAE inputs. See the [release notes](docs/RELEASE_NOTES_V3104.md) for CPU, JavaScript and two-queue GPU results.

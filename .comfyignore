@@ -24,14 +24,14 @@ MANIFEST.sha256
 .gitattributes
 pytest.ini
 
-# Ship current V3.9 and retained V3.8X2 public contracts. Historical validation notes,
+# Retain V3.9 and V3.8X2 public contracts. Historical validation notes,
 # version-specific design documents, and their screenshots stay in source.
 docs/*
 !docs/N2B_BRANCH_PROVENANCE_CONTRACT_V1.md
 !docs/V38_OPEN_INTEGRATION_CONTRACT.md
 !docs/V38_RELEASE_AND_MIGRATION.md
 
-# README launch illustrations: include only the current V3.9 guide assets.
+# Retain the V3.9 guide assets for the historical documentation.
 !docs/images/
 docs/images/*
 !docs/images/v39/
@@ -118,3 +118,41 @@ write-h3-v39-reference-prompts/
 !docs/RELEASE_NOTES_V3101.md
 !docs/RELEASE_NOTES_V3103.md
 !docs/RELEASE_NOTES_V3104.md
+
+# V4 Standard, Pika and Accelerator. A workflow ZIP contains its graph and original input images.
+!examples/MiniMax_H3_Continuum_V4.json
+!examples/MiniMax_H3_Continuum_V4.jpg
+!examples/MiniMax_H3_Continuum_V4_Pika.jpg
+!examples/MiniMax_H3_Continuum_V4_Accelerator.jpg
+!examples/MiniMax_H3_Continuum_V4_Pika.json
+!examples/MiniMax_H3_Continuum_V4_Accelerator.json
+!examples/workflows/MiniMax_H3_Continuum_V4.json
+!examples/workflows/MiniMax_H3_Continuum_V4.zip
+!examples/workflows/MiniMax_H3_Continuum_V4_Pika.json
+!examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.json
+!examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip
+!examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.zip
+
+# Documents and media referenced by the V4 quick starts.
+!docs/V4_WORKFLOWS.md
+!docs/V4_WORKFLOWS_JA.md
+!docs/PROMPT_EXAMPLES.md
+!docs/PROMPT_EXAMPLES_JA.md
+!docs/TAKE_WALKTHROUGH.md
+!docs/TAKE_WALKTHROUGH_JA.md
+!docs/PREVIOUS_VERSIONS.md
+!docs/RELEASE_NOTES_V3102.md
+!docs/RELEASE_NOTES_V400.md
+!docs/V4_SAMPLES.md
+!docs/images/v4/
+docs/images/v4/*
+!docs/images/v4/*.png
+!docs/media/
+docs/media/*
+!docs/media/v4/
+docs/media/v4/*
+!docs/media/v4/*.webp
+!docs/media/v4/*.mp4
+!docs/media/v4/*.jpg
+!docs/media/v4/index.html
+!write-h3-v39-reference-prompts.zip

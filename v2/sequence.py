@@ -58,6 +58,25 @@ from .session import (
 LOG=logging.getLogger("h3_continuum_join")
 class SequenceRuntimeError(RuntimeError): pass
 
+
+def _quantfunc_mask_advisory(model):
+    """Only diagnose the known native H3 implementation that rejects masks."""
+    import sys
+    from pathlib import Path
+
+    cls = type(getattr(model, "model", None))
+    if cls.__name__ != "QFH3Model" or not ("." + cls.__module__).endswith(".qf_internal.model_patchers.families.h3"):
+        return None
+    module = sys.modules.get(cls.__module__)
+    if module is None or vars(module).get("QFH3Model") is not cls:
+        return None
+    # QuantFunc f60aa0c4. A later backend may gain mask support.
+    data = Path(module.__file__).read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(data).hexdigest() == "6dd7026147f7270b5429fd196e3ed22c9ccd05269c9767510fea073b1a9f2b48":
+        return ("QuantFunc qf_native H3 does not support the denoise mask used for this continuation. "
+                "Try Compatibility in a new Run or use a mask-capable H3 model. No settings were changed.")
+    return None
+
 # RR-R4 is internal until its public and saved-run contracts are defined.
 # A ContextVar keeps the established 41-keyword run_sequence signatures intact
 # and isolates concurrent queue calls without a mutable module-global router.
@@ -778,6 +797,33 @@ def _run_runtime_internal(*,model:Any,clip:Any,video_vae:Any,audio_vae:Any,sampl
         storage_controller.execution_plan=execution_plan
 
     routing_warnings=[]
+    checked_spectrum = checked_mask = False
+
+    def check_sampling_compatibility(patcher, group_latent):
+        nonlocal checked_spectrum, checked_mask
+        # Observe the actual group, including merged tails and resumed Runs.
+        # Do not warn for cached groups, a future Review step or an absent mask.
+        if not checked_spectrum:
+            checked_spectrum = True
+            try:
+                binding = getattr(patcher, "model_options", {}).get("spectrum_h3_binding")
+                if binding is not None:
+                    from ..spectrum_signature import spectrum_core_advisory
+                    message = spectrum_core_advisory(binding)
+                    if message:
+                        LOG.warning(message)
+                        routing_warnings.append(message)
+            except Exception:
+                LOG.debug("Spectrum advisory unavailable", exc_info=True)
+        if not checked_mask and group_latent.get("noise_mask") is not None:
+            checked_mask = True
+            try:
+                message = _quantfunc_mask_advisory(patcher)
+                if message:
+                    LOG.warning(message)
+                    routing_warnings.append(message)
+            except Exception:
+                LOG.debug("Masked continuation advisory unavailable", exc_info=True)
 
     def follow_group_cache(group_prompt, include_last, start_frame, net_frames, physical_group=None):
         # A new prompt-cache dict per physical interval prevents equal-prompt
@@ -1205,6 +1251,7 @@ def _run_runtime_internal(*,model:Any,clip:Any,video_vae:Any,audio_vae:Any,sampl
             )
         if memory_collector is not None:
             capture_memory(memory_collector, "start_phase", phase="sampling", physical_group=sequence_index+1, logical_chunks=(sequence_index+1,))
+        check_sampling_compatibility(chunk_model, latent)
         sampled,diagnostic_sample_token=sample_physical_group(
             sample_callable=sample_chunk,
             model=chunk_model,
@@ -1516,6 +1563,7 @@ def _run_runtime_internal(*,model:Any,clip:Any,video_vae:Any,audio_vae:Any,sampl
                 )
             if memory_collector is not None:
                 capture_memory(memory_collector, "start_phase", phase="sampling", physical_group=terminal_physical_group, logical_chunks=terminal_logical_chunks)
+            check_sampling_compatibility(chunk_model, latent)
             sampled,_=sample_physical_group(
                 sample_callable=sample_chunk,
                 model=chunk_model,

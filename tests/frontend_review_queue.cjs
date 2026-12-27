@@ -724,6 +724,16 @@ await test('archived v5 lineage remains browsable after a v6 canonical run',asyn
  assert.equal(e.f.takeCatalog(n).length,3);
 });
 
+await test('unverified Accelerator explains the reuse restriction without editing the Take',async e=>{
+ const p=project(1),reason='MiniMax H3 Accelerator implementation or configuration could not be verified';
+ for(const item of [...p.group_revisions,...p.revisions]){
+  item.generation_reusable=false;item.resume_disabled_reasons=[reason];
+ }
+ const n=e.makeNode();e.w(n,'generation_mode').value='Review Each Chunk';await e.load(n,p);
+ assert.match(e.f.reviewStatus(n),/Check the Accelerator version/);
+ assert.match(e.f.reviewStatus(n),/Existing Takes are kept/);
+ assert(!e.visible(n,'Use it and continue'));
+});
 await test('v6 read-only reports saved preview source and keeps actions disabled',async e=>{
  const p=project(1),reason='KJ/Core preview implementation is outside the audited source profiles';
  for(const item of [...p.group_revisions,...p.revisions]){

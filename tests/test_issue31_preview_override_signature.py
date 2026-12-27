@@ -63,6 +63,14 @@ def observe(model):
     return storage._model_signature(model, "fixture")
 
 
+def test_core050_profiles_are_specific_pairs():
+    pairs = [(p["source_sha256"][:8], p["core_preview_sha256"][:8], p["sibling_sha256"]["tiny_vae"][:8])
+             for p in adapter._PROFILES if p["core_dispatch_sha256"].startswith("55f2ec31")]
+    assert sorted(pairs) == [("23f49793", "572f6224", "61bf4daa"),
+                             ("4cb77779", "572f6224", "56d8166e"),
+                             ("54902eef", "572f6224", "4f015835")]
+
+
 def test_no_kj_observer_and_full_sampling_contract_are_exact(monkeypatch):
     model = signatures._Model()
     model.wrappers = {"outer_sample": {"other": [lambda executor: executor()]}}

@@ -93,15 +93,17 @@ def test_bad_supplemental_profile_stays_unsafe(spectrum, monkeypatch, change):
     assert adapter.spectrum_binding_signature(item)[1]
     read = Path.read_bytes
     def replacement(path):
-        if path.name.startswith("spectrum_code_audit_v1_"):
+        direct = path.name.startswith("spectrum_provider_v030")
+        if direct or path.name.startswith("spectrum_code_audit_v1_"):
             if change == "missing":
                 raise FileNotFoundError(str(path))
             if change == "malformed":
                 return b"{invalid"
             value = json.loads(read(path))
-            if change == "version": value["format_version"] = 999
+            if change == "version": value["format" if direct else "format_version"] = 999
             elif change == "python": value["python_minor"] = [3, 99]
-            elif change == "provenance": value["profiles"] = {}
+            elif change == "provenance": value["source_sha256" if direct else "profiles"] = {}
+            elif direct: value["modules"] = {}
             else:
                 for profile in value["profiles"].values(): profile["modules"] = {}
             return json.dumps(value).encode()

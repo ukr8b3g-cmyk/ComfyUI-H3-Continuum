@@ -45,6 +45,13 @@ _CORE046_PROFILE = _load_public_profile(
     Path(__file__).with_name("preview_override_provider_audio_scale_core046_v1.json"), existing_profiles=_PROFILES,
 )
 _PROFILES += ((_CORE046_PROFILE,) if _CORE046_PROFILE is not None else ())
+# Only the audited KJ and Core pairs. Keep the historical IDs untouched.
+for _filename in ("preview_override_provider_23f49793_core050_v1.json",
+                  "preview_override_provider_4cb77779_core050_v1.json",
+                  "preview_override_provider_54902eef_core050_v1.json"):
+    _profile = _load_public_profile(Path(__file__).with_name(_filename), existing_profiles=_PROFILES)
+    if _profile is not None:
+        _PROFILES += (_profile,)
 _FIELDS = frozenset(("max_resolution", "node_id", "jpeg_quality", "suppress_default",
                      "preview_frames", "preview_fps", "vae", "tiny_vae", "audio_vae", "frames"))
 
@@ -121,15 +128,15 @@ def _provider_source(path):
     return matches[0], data.decode("utf-8-sig")
 
 
-def _check_function(fn, node, code, namespace):
+def _check_function(fn, node, code, namespace, *, literal=_literal):
     if (type(fn) is not types.FunctionType or fn.__globals__ is not namespace
             or fn.__closure__ or vars(fn) or fn.__qualname__ != code.co_qualname
             or fn.__module__ != namespace["__name__"]):
         raise ValueError("unknown loaded callable")
     if marshal.dumps(_normalized_code(fn.__code__)) != marshal.dumps(_normalized_code(code)):
         raise ValueError("loaded code differs from audited source")
-    defaults = tuple(_literal(value) for value in node.args.defaults) or None
-    kwdefaults = {arg.arg: _literal(value) for arg, value in zip(node.args.kwonlyargs, node.args.kw_defaults) if value is not None} or None
+    defaults = tuple(literal(value) for value in node.args.defaults) or None
+    kwdefaults = {arg.arg: literal(value) for arg, value in zip(node.args.kwonlyargs, node.args.kw_defaults) if value is not None} or None
     if not _same_literal(fn.__defaults__, defaults) or not _same_literal(fn.__kwdefaults__, kwdefaults):
         raise ValueError("loaded defaults differ from audited source")
 

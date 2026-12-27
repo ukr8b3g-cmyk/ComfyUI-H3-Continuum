@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>H3 Continuum V4 · Five studies in motion</title>
+<style>
+*{box-sizing:border-box}
+:root{background:#101518;color:#f7f4eb;font-family:"Segoe UI","Yu Gothic UI",sans-serif;line-height:1.6}
+body{max-width:1400px;margin:auto;padding:clamp(16px,2vw,26px) clamp(18px,4vw,60px)}
+header,footer,.caption{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+header{border-top:1px solid #889da1;padding-top:10px;letter-spacing:.16em;text-transform:uppercase;font-size:.79rem}
+nav{display:flex;flex-wrap:wrap;gap:.5em 1.35em;letter-spacing:.04em;text-transform:none;font-size:.9rem}
+h1,h2,p{margin:0}h1,h2{font-family:Georgia,"Yu Mincho",serif;font-weight:400;line-height:1.12}
+h1{font-size:clamp(2.3rem,5.2vw,4rem);letter-spacing:-.035em;margin:20px 0 8px}
+h2{font-size:clamp(1.6rem,3vw,2.65rem);letter-spacing:-.022em}
+a{color:#b5dfdb;text-decoration-thickness:1px;text-underline-offset:5px}
+a:focus-visible,video:focus-visible{outline:3px solid #ffc688;outline-offset:4px}
+figure{margin:0;min-width:0;scroll-margin-top:1.2rem}
+video{width:100%;aspect-ratio:16/9;display:block;background:#091012;object-fit:contain}
+.main-video{aspect-ratio:40/23;max-width:1280px;margin-inline:auto}
+p,figcaption,footer{color:#becacd}h2{color:#fffaf4}
+.intro{margin-bottom:20px}.intro span{display:block;margin-top:2px}
+.caption{padding:17px 0 10px}.number{color:#efba7f;font-variant-numeric:tabular-nums;letter-spacing:.1em;font-size:.86rem;font-family:"Segoe UI",sans-serif;vertical-align:top;display:inline-block;margin:5px 10px 0 0}
+.small{margin-top:7px;font-variant-numeric:tabular-nums;color:#b5dfdb;font-size:.92rem}
+.grid{margin:46px 0 28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(26px,3vw,52px)}
+footer{padding:22px 0;border-top:1px solid #486064;font-size:.85rem}
+@media(max-width:820px){.grid{grid-template-columns:auto}.caption{display:block}header{font-size:.67rem;gap:10px}nav{order:3;flex-basis:100%;font-size:.85rem;gap:.45em .9em}.caption .small{display:inline-block}}
+</style>
+</head>
+<body>
+<header><strong>H3 Continuum · V4</strong>
+<nav aria-label="Scenes / 作例一覧"><a href="#harbor">01 Harbor</a><a href="#ice">02 Ice</a><a href="#wing">03 Wings</a><a href="#lantern">04 Rain</a><a href="#dasiwa">05 Smile</a></nav>
+<span>MiniMax H3 &nbsp; / &nbsp; 24 fps</span></header>
+<main>
+<h1>Five studies in motion</h1>
+<p class="intro">Five independent H3 renders with their original sound. Play each clip to listen.
+<span lang="ja">別々のシーンで試した5作品です。再生すると、生成時の映像と音声を一緒に確認できます。</span></p>
+<figure id="harbor">
+<video controls playsinline preload="metadata" class="main-video" width="1280" height="736" style="height:auto" poster="harbor.jpg" aria-label="At the harbor, a conversation across two chunks" src="harbor.mp4"><a href="harbor.mp4">At the harbor</a></video>
+<figcaption><div class="caption"><h2><span class="number">01</span> At the harbor</h2><span class="small">1280 × 736 &nbsp; · &nbsp; 5 s + 5 s &nbsp; · &nbsp; <a href="harbor.mp4">MP4</a></span></div>
+<p>“Guess what I just caught on camera?” &nbsp; “Let me guess. Another seagull?”</p>
+<p lang="ja">「今、何を撮ったと思う？」「当てようか。またカモメ？」　約5秒のところで次のチャンクに移ります。</p></figcaption>
+</figure>
+<div class="grid">
+<figure id="ice">
+<video controls playsinline preload="metadata" poster="ice.jpg" aria-label="Tracking a figure skater across an alpine lake" src="ice.mp4"><a href="ice.mp4">Across the ice</a></video>
+<figcaption><div class="caption"><h2><span class="number">02</span> Across the ice</h2><span class="small">1536 × 864 &nbsp; · &nbsp; 5 s &nbsp; · &nbsp; <a href="ice.mp4">MP4</a></span></div>
+<p>Singularity + Pika · Six steps. Watch the push into a one-foot glide.</p><p lang="ja">SingularityとPikaで6ステップ。氷を蹴って片足で滑り出す動きに注目してください。</p></figcaption>
+</figure>
+<figure id="wing">
+<video controls playsinline preload="metadata" poster="wing.jpg" aria-label="A blue butterfly on a fingertip" src="wing.mp4"><a href="wing.mp4">Blue wings</a></video>
+<figcaption><div class="caption"><h2><span class="number">03</span> Blue wings</h2><span class="small">1536 × 864 &nbsp; · &nbsp; 5 s &nbsp; · &nbsp; <a href="wing.mp4">MP4</a></span></div>
+<p>Watch the wing pattern as the viewing angle changes.</p><p lang="ja">羽の向きとともに変化する青い模様に注目してください。</p></figcaption>
+</figure>
+</div>
+<figure id="lantern" style="margin:3rem 0 2rem">
+<video controls playsinline preload="metadata" class="main-video" width="1280" height="736" style="height:auto" poster="lantern.jpg" aria-label="A woman with a red umbrella in a lantern-lit lane" src="lantern.mp4"><a href="lantern.mp4">After the rain</a></video>
+<figcaption><div class="caption"><h2><span class="number">04</span> After the rain</h2><span class="small">1280 × 736 &nbsp; · &nbsp; 3 × 5 s &nbsp; · &nbsp; <a href="lantern.mp4">MP4</a></span></div>
+<p>One continuous sequence. Watch the umbrella as each five-second section flows into the next.</p><p lang="ja">5秒と10秒の少し後に区間が変わります。赤い和傘と路面の反射を追ってみてください。</p></figcaption>
+</figure>
+<figure id="dasiwa" style="margin:3rem 0 2rem">
+<video controls playsinline preload="metadata" width="1536" height="864" style="height:auto" poster="dasiwa.jpg" aria-label="A photographer under a flower arch" src="dasiwa.mp4"><a href="dasiwa.mp4">Give me a smile!</a></video>
+<figcaption><div class="caption"><h2><span class="number">05</span> Give me a smile!</h2><span class="small">1536 × 864 &nbsp; · &nbsp; 5 s &nbsp; · &nbsp; <a href="dasiwa.mp4">MP4</a></span></div>
+<p>DaSiWa GXS3 v6 + Pika · Listen for the shutter just after she speaks.</p>
+<p lang="ja">写真家のひと言と、それに続くシャッター音。DaSiWa GXS3 v6とPikaで生成した5秒です。</p></figcaption>
+</figure>
+</main>
+<footer><span>H3 Continuum &nbsp; / &nbsp; Five scenes · 24 fps</span><a href="../../V4_SAMPLES.md">Settings and prompts · 生成設定</a></footer>
+</body>
+</html>

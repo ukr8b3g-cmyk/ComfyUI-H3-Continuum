@@ -255,6 +255,9 @@ class DecodeStore:
             h.update(raw[start:start+8*MiB])
         if h.hexdigest() != entry.digest:
             raise CacheBypass("disk cache checksum mismatch")
+        # Drop expired references on hot hits, retaining every live mapping.
+        if entry.leases and len(entry.leases) % 64 == 0:
+            entry.live()
         entry.leases.append(weakref.ref(array))
         # mode='c' makes writable, private pages. mode='r' is NOT used.
         return torch.from_numpy(array)
@@ -299,17 +302,20 @@ class DecodeStore:
             size = tensor.numel() * tensor.element_size()
             if not all(ref() is not None for ref in guards):
                 return None
+            use_ram = (self.mode == "RAM" or (stream == "audio" and size <= 16*MiB)) and size <= self.ram_limit
+            use_disk = self.mode == "Auto" and size + 4096 <= self.disk_limit
+            if not use_ram and not use_disk:
+                return None
             if key in self.entries:
                 self._drop(key)
             while len(self.entries) >= self.max_entries:
                 self._drop(next(iter(self.entries)))
-            use_ram = self.mode == "RAM" or (stream == "audio" and size <= 16*MiB)
             if use_ram and self._ram_room(size):
                 stored = tensor.detach().clone(memory_format=torch.contiguous_format)
                 self.entries[key] = Entry(tuple(stored.shape), stored.numpy().dtype.str,
                     tensor_digest(stored, self.interrupt), size, guards, deepcopy(extra), tensor=stored)
                 return None  # original MISS output is independently owned
-            if self.mode != "Auto" or self.disk_limit == 0 or size+4096 > self.disk_limit:
+            if not use_disk:
                 return None
             if not self._disk_room(size+4096):
                 return None

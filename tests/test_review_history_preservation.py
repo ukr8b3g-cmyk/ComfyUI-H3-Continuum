@@ -273,3 +273,86 @@ def test_incompatible_working_child_is_not_overwritten(tmp_path):
     assert path.read_bytes() == child_before
     assert _fingerprints(old) == before
     assert manager.prepare(project_id, point)["generation_reusable"] is True
+
+
+@pytest.mark.parametrize("prefix", [1, 3])
+@pytest.mark.parametrize("transient", [True, False])
+def test_sealed_target_read_error_never_reopens_revision(tmp_path, monkeypatch, prefix, transient):
+    old, contract, mgr, project, point = _saved(tmp_path, prefix=prefix)
+    expected = mgr.prepare(project, point)
+    before = _fingerprints(old)
+    index = old.run_root / "project.json"
+    original = index.read_bytes()
+    read = rs._read_json
+    calls = 0
+
+    def locked(path):
+        nonlocal calls
+        if path == old._manifest_path():
+            calls += 1
+            if calls == 2 or (calls > 2 and not transient):
+                raise PermissionError("sharing violation")
+        return read(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(rs, "_read_json", locked)
+        with pytest.raises(RuntimeError, match="interrupt test" if transient else "Cannot read"):
+            with _open(tmp_path, contract) as controller:
+                _prepare(controller, contract)
+                assert controller.reused_count == prefix
+                assert controller._preserve_manifest or controller.revision_root != old.revision_root
+                raise RuntimeError("interrupt test")
+    assert calls >= 3
+    if not transient:
+        assert index.read_bytes() == original
+    assert before == _fingerprints(old)
+    assert mgr.prepare(project, point) == expected
+    assert len(cases._project(old)["group_revisions"]) == prefix
+
+
+@pytest.mark.parametrize("failure", [PermissionError, MemoryError])
+@pytest.mark.parametrize("explicit", [False, True])
+def test_raw_access_failure_never_selects_a_shorter_prefix(tmp_path, monkeypatch, failure, explicit):
+    old, contract, mgr, project, point = _saved(tmp_path)
+    expected = mgr.prepare(project, point)
+    before = _fingerprints(old)
+    index = old.run_root / "project.json"
+    original = index.read_bytes()
+    controller = _open(tmp_path, contract)
+    if explicit:
+        controller.configure_review(generation_mode="Review Each Chunk", review_action="Continue / Next",
+                                    take_action="Continue From Here", take_group=1,
+                                    take_revision_id=expected["revision_id"])
+    with monkeypatch.context() as patch:
+        def fail(path):
+            raise failure("cannot load")
+        patch.setattr(rs, "_file_sha256", fail)
+        with pytest.raises(rs.RunStorageError, match="saved Chunk 1"):
+            with controller:
+                _prepare(controller, contract)
+    assert index.read_bytes() == original
+    assert _fingerprints(old) == before
+    assert mgr.prepare(project, point) == expected
+    with _open(tmp_path, contract) as retry:
+        _prepare(retry, contract)
+        assert retry.reused_count == 1
+        assert retry.review_execution.next_review_unit_start == 2
+
+
+@pytest.mark.parametrize("invalid", ["missing", "json", "status"])
+def test_existing_but_unverifiable_destination_is_not_new(tmp_path, invalid):
+    old, contract, *_ = _saved(tmp_path)
+    path = old._manifest_path()
+    if invalid == "missing":
+        path.unlink()
+    elif invalid == "json":
+        path.write_text("{", encoding="utf-8")
+    else:
+        rs._write_json(path, dict(old.manifest, status="unknown"))
+    def files():
+        return {p: p.read_bytes() for p in old.run_root.rglob("*") if p.is_file() and ".lock" not in p.name}
+    before = files()
+    with pytest.raises(rs.RunStorageError, match="manifest|invalid status"):
+        with _open(tmp_path, contract) as controller:
+            _prepare(controller, contract)
+    assert files() == before

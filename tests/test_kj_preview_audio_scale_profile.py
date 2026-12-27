@@ -101,7 +101,13 @@ def test_real_wrapper_preserves_cpu_av_inputs_and_executor_result(kj, monkeypatc
     import comfy.utils
 
     active, _ = adapter._provider_source(kj.__file__)
-    patched_scale = active['source_sha256'] == adapter._AUDIO_SCALE_PROFILE['source_sha256']
+    # These three audited sources each read the patched scale once, even
+    # without a preview Audio VAE. Earlier providers do not read it.
+    patched_scale = active['source_sha256'] in {
+        adapter._AUDIO_SCALE_PROFILE['source_sha256'],
+        '4cb777795d1bb45943b52a567a846ddd84e69bba8d482ef4ad958e9d3873ec28',
+        '54902eef90f68f3233fbe9b1cf71a2d51eaf656129e3bcc66916650269476a2f',
+    }
     reads = []
     class Sampling:
         @property

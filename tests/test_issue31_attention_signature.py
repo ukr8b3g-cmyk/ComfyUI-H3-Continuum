@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import _thread
 import ast
 import copy
 import json
@@ -17,6 +18,29 @@ from . import test_v31_run_storage as signatures
 from . import test_v38_review_run_storage as review
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _foreign_thread_lookup():
+    return _thread.get_ident()
+
+
+def test_thread_module_is_not_a_general_attention_global():
+    assert not storage._attention_globals(_foreign_thread_lookup)[1]
+
+
+@pytest.mark.skipif(sys.version_info[:2] != (3, 12), reason="3.12 dataclass wrapper")
+def test_kitchen_repr_checks_actual_thread_and_wrapper(core_attention, monkeypatch):
+    import dataclasses
+    from comfy_kitchen.sage_attention import PrequantizedInt8Attention
+    fn = PrequantizedInt8Attention.__repr__
+    assert storage._attention_globals(fn)[1]
+    with monkeypatch.context() as ctx:
+        ctx.setattr(dataclasses, "_thread", sys)
+        assert not storage._attention_globals(fn)[1]
+    with monkeypatch.context() as ctx:
+        ctx.setattr(fn, "__wrapped__", lambda self: "")
+        assert not storage._attention_globals(fn)[1]
+    assert storage._kitchen_repr_thread(fn, _thread)
 
 
 @pytest.fixture

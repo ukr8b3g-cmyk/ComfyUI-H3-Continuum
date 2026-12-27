@@ -22,7 +22,7 @@ if __package__:
     except Exception as exc:
         raise RuntimeError(f"H3 Continuum Join self-test failed: {exc}") from exc
     logging.getLogger("h3_continuum_join").info(
-        "H3 Continuum %s loaded (V2 integrated sampler + hidden legacy workflow compatibility)",
+        "H3 Continuum %s loaded (V4 workflows, V3.9 and V3.8X2 compatibility)",
         PACKAGE_VERSION,
     )
 else:  # pragma: no cover

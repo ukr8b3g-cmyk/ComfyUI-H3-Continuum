@@ -22,9 +22,11 @@ from . import test_v31_run_storage as signatures
 from . import test_v38_review_run_storage as review
 
 
-@pytest.fixture(params=["local", "public029"])
+@pytest.fixture(params=["local", "public029", "public030"])
 def spectrum(require_comfy_core, request):
-    root = os.environ.get("H3_SPECTRUM_TEST_ROOT" if request.param == "local" else "H3_SPECTRUM_PUBLIC_TEST_ROOT")
+    root = os.environ.get({"local": "H3_SPECTRUM_TEST_ROOT",
+                           "public029": "H3_SPECTRUM_PUBLIC_TEST_ROOT",
+                           "public030": "H3_SPECTRUM_030_TEST_ROOT"}[request.param])
     if not root:
         pytest.skip("real audited Spectrum checkout is not configured")
     package = types.ModuleType("issue31_spectrum_tests_" + request.param)
@@ -327,3 +329,25 @@ def test_loaded_implementation_profiles_are_packaged():
     for filename in ["spectrum_provider_v1.json","spectrum_provider_v029.json"]:
         assert json.loads((root/filename).read_text())["format"]=="audited_spectrum_loaded_implementation_v1"
     assert len(adapter.SUPPORTED_SOURCE)==44 and len(adapter.PUBLIC_SOURCE_029)==55
+    for minor, suffix in ((12, "_py312"), (13, "")):
+        profile = json.loads((root / f"spectrum_provider_v030{suffix}.json").read_bytes())
+        assert profile["format"] == "audited_spectrum_stable_v1"
+        assert profile["python_minor"] == [3, minor]
+        assert profile["source_sha256"] == adapter.PUBLIC_SOURCE_030
+        assert set(profile["modules"]) == set(adapter.PUBLIC_SOURCE_030)
+    assert {k for k, v in adapter.PUBLIC_SOURCE_030.items() if adapter.PUBLIC_SOURCE_029.get(k) != v} == {"minimax_h3.py"}
+
+
+def test_core_advisory_is_version_specific_and_does_not_change_identity(spectrum, monkeypatch):
+    item = binding(spectrum)
+    original = signature(item)
+    core = types.SimpleNamespace(PackedLayout=type("Layout", (), {}),
+                                 FinalLayer=types.SimpleNamespace(forward=lambda grids: None))
+    monkeypatch.setitem(sys.modules, "comfy.ldm.minimax.model", core)
+    expected = original["implementation"]["source_sha256"] != adapter.PUBLIC_SOURCE_030
+    assert bool(adapter.spectrum_core_advisory(item)) == expected
+    assert not adapter.spectrum_core_advisory(object())
+    core.PackedLayout = type("Layout", (), {"__init__": lambda self, frame_count: None})
+    core.FinalLayer.forward = lambda shifts: None
+    assert not adapter.spectrum_core_advisory(item)
+    assert signature(item) == original

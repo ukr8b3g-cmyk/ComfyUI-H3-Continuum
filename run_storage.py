@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextvars
 import copy
+import errno
 import hashlib
 import functools
 import inspect
@@ -25,6 +26,7 @@ import torch
 from safetensors import safe_open
 from safetensors.torch import save_file
 
+from .accelerator_signature import ACCELERATOR_REASON, accelerator_signature
 from .branch_provenance import (
     BRANCH_PROVENANCE_VERSION,
     TAKE_ACTION_AUTOMATIC,
@@ -100,6 +102,39 @@ _ADDRESS = re.compile(r"0x[0-9a-fA-F]+")
 
 class RunStorageError(RuntimeError):
     pass
+
+
+class _RunReadUnavailable(RunStorageError):
+    """Operational failure, never evidence that a saved prefix is incompatible."""
+
+
+def _read_saved(label, reader, *args):
+    for attempt in range(3):
+        try:
+            return reader(*args)
+        except FileNotFoundError:
+            raise  # A genuinely missing raw file retains the integrity policy.
+        except MemoryError as exc:
+            raise _RunReadUnavailable(
+                f"Not enough memory to verify {label}. Free memory and retry this Run."
+            ) from exc
+        except OSError as exc:
+            transient = (isinstance(exc, PermissionError)
+                         or exc.errno in (errno.EAGAIN, errno.EBUSY)
+                         or getattr(exc, "winerror", None) in (32, 33))
+            if transient and attempt < 2:
+                time.sleep(0.04 * (attempt + 1))
+                continue
+            raise _RunReadUnavailable(
+                f"Cannot read {label}. Check file access and retry this Run. {exc}"
+            ) from exc
+
+
+def _read_index(path: Path):
+    try:
+        return _read_saved("Run project.json", _read_json, path)
+    except FileNotFoundError:
+        return {}
 
 
 @dataclass(frozen=True, slots=True)
@@ -599,6 +634,33 @@ def _attention_class(value):
     return {"class": _qualified(value), "slots": list(getattr(value, "__slots__", ())),
             "methods": methods}, safe
 
+def _kitchen_repr_thread(function, module):
+    """CPython 3.12 dataclasses load _thread, 3.13 reprlib loads get_ident."""
+    import dataclasses
+    import sys
+    import threading
+
+    kitchen = sys.modules.get("comfy_kitchen.sage_attention")
+    cls = getattr(kitchen, "PrequantizedInt8Attention", None)
+    decorator = getattr(dataclasses, "_recursive_repr", None)
+    if (sys.version_info[:2] != (3, 12) or not inspect.isfunction(decorator)
+            or not isinstance(cls, type) or not dataclasses.is_dataclass(cls)
+            or vars(cls).get("__repr__") is not function
+            or function.__globals__ is not vars(dataclasses)
+            or not any(code is function.__code__ for code in decorator.__code__.co_consts)
+            or module is not sys.modules.get("_thread")
+            or getattr(module, "get_ident", None) is not threading.get_ident
+            or not inspect.isbuiltin(threading.get_ident)
+            or threading.get_ident.__module__ != "_thread"):
+        return False
+    cells = dict(zip(function.__code__.co_freevars, function.__closure__ or ()))
+    return (set(cells) == {"repr_running", "user_function"}
+            and type(cells["repr_running"].cell_contents) is set
+            and cells["user_function"].cell_contents is getattr(function, "__wrapped__", None)
+            and inspect.isfunction(function.__wrapped__)
+            and function.__wrapped__.__globals__ is vars(kitchen))
+
+
 def _attention_globals(function):
     import builtins
     import dis
@@ -619,7 +681,12 @@ def _attention_globals(function):
                 safe = False
             continue
         value = function.__globals__[name]
-        if isinstance(value, ModuleType):
+        if name == "_thread":
+            if not isinstance(value, ModuleType) or not _kitchen_repr_thread(function, value):
+                return result, False
+            result[name] = {"module": "_thread", "builtin": "_thread.get_ident",
+                            "python_version": list(sys.version_info[:3])}
+        elif isinstance(value, ModuleType):
             if sys.modules.get(value.__name__) is not value or not value.__name__.startswith(
                     ("torch", "comfy", "math", "functools", "typing")):
                 return result, False
@@ -990,6 +1057,11 @@ def _model_signature(model: Any, legacy_fingerprint: str) -> tuple[dict[str, Any
             "model_options_complete": bool(options_safe),
         },
     }
+    accelerator = accelerator_signature(transformer, getattr(model, "wrappers", {}) or {})
+    if accelerator is not None:
+        descriptor["minimax_h3_accelerator"] = accelerator
+        options_safe = options_safe and "unsupported" not in accelerator
+        descriptor["runtime_observation"]["model_options_complete"] = bool(options_safe)
     return descriptor, weights_safe and bool(weights) and wrappers_safe and patches_safe and options_safe
 
 
@@ -1033,6 +1105,7 @@ def _reusable_manifest(manifest: dict[str, Any]) -> bool:
 
 _UNKNOWN_REUSE_REASON = "Saved generation conditions could not be fully verified; see Detailed Report"
 _PUBLIC_REUSE_REASONS = PREVIEW_REUSE_REASONS | frozenset((
+    ACCELERATOR_REASON,
     "MODEL wrapper/patch contract is not completely observable",
     "SAMPLER function/options are not completely observable",
     "CLIP/Qwen encoder contract is not completely observable",
@@ -1380,6 +1453,7 @@ def build_sampling_contract(
         raise RunStorageError("routed Reference plan cannot use legacy Reference contract")
     last_frame_hash = _canonical_optional_hash(last_frame_hash)
     model_value, model_safe = _signature_observation(_model_signature, model, model_fingerprint_value)
+    accelerator = model_value.get("minimax_h3_accelerator")
     preview_reasons = preview_override_reuse_reasons(model_value.get("wrappers"))
     clip_value, clip_safe = _clip_signature(clip)
     has_first = str(first_frame_hash).lower() not in {"", "none", "null"}
@@ -1552,6 +1626,8 @@ def build_sampling_contract(
     if not model_safe:
         reasons.append("MODEL wrapper/patch contract is not completely observable")
         reasons.extend(preview_reasons)
+        if accelerator is not None and "unsupported" in accelerator:
+            reasons.append(ACCELERATOR_REASON)
     if not sampler_safe:
         reasons.append("SAMPLER function/options are not completely observable")
     if not clip_safe:
@@ -1684,7 +1760,8 @@ class _RunLock:
         encoded = (_canonical(payload) + "\n").encode("utf-8")
         for _ in range(2):
             try:
-                descriptor = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+                flags = os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_BINARY", 0)
+                descriptor = os.open(self.path, flags, 0o600)
             except FileExistsError:
                 try:
                     existing = _read_json(self.path)
@@ -1697,10 +1774,29 @@ class _RunLock:
                     f"Run Name is locked by pid={existing.get('pid')} host={existing.get('hostname')}"
                 )
             else:
+                created = None
+                written = 0
                 try:
-                    os.write(descriptor, encoded)
+                    created = os.fstat(descriptor)
+                    while written < len(encoded):
+                        size = os.write(descriptor, encoded[written:])
+                        if size <= 0:
+                            raise OSError("short write creating Run Storage owner")
+                        written += size
                     os.fsync(descriptor)
-                finally:
+                except BaseException:
+                    os.close(descriptor)
+                    # Keep the guard held. Never unlink a replacement or a
+                    # pre-existing marker, even if its PID happens to match.
+                    try:
+                        if (created is not None and created.st_ino
+                                and os.path.samestat(created, self.path.lstat())
+                                and self.path.read_bytes() == encoded[:written]):
+                            self.path.unlink()
+                    except OSError:
+                        pass
+                    raise
+                else:
                     os.close(descriptor)
                 self.acquired = True
                 return
@@ -1950,6 +2046,31 @@ class RunStorageController:
             _write_json(self._manifest_path(), self.manifest)
             self._manifest_snapshot = None
 
+    def _target_manifest(self) -> dict[str, Any] | None:
+        """Never treat an unreadable or previously observed revision as new."""
+        path = self._manifest_path()
+        try:
+            value = _read_saved(f"Run revision {self.revision_id}", _read_json, path)
+        except FileNotFoundError as exc:
+            if (self.revision_id in (self._manifest_snapshot or {})
+                    or path.parent.exists() or path.is_symlink()):
+                raise RunStorageError(
+                    f"Missing manifest for existing revision {self.revision_id}. "
+                    "Check the Run folder before retrying."
+                ) from exc
+            return None
+        except ValueError as exc:
+            raise RunStorageError(f"Invalid manifest for revision {self.revision_id}") from exc
+        if value.get("revision_id") != self.revision_id:
+            raise RunStorageError("continuation storage path identity is invalid")
+        if value.get("contract_sha256") != self.contract_sha256:
+            raise RunStorageError(f"short revision id collision: {self.revision_id}")
+        _manifest_sampling_identity(value)
+        if value.get("status") not in (REVISION_STATUS_REVIEW_READY, REVISION_STATUS_COMPLETE,
+                                       REVISION_STATUS_IN_PROGRESS, REVISION_STATUS_INTERRUPTED):
+            raise RunStorageError("existing storage revision has an invalid status")
+        return value
+
     def _working_revision(self, exact: dict[str, Any] | None) -> dict[str, Any] | None:
         """Select writable storage without modifying any published source."""
         visited = set()
@@ -1961,13 +2082,23 @@ class RunStorageController:
             if self.revision_id in visited:
                 raise RunStorageError("continuation storage revision collision")
             self.revision_root = self.revisions_root / self.revision_id
-            path = self._manifest_path()
-            exact = _read_json(path) if path.exists() else None
-            if exact is not None and str(exact.get("revision_id", "")) != self.revision_id:
-                raise RunStorageError("continuation storage path identity is invalid")
-            if exact is not None and exact.get("contract_sha256") != self.contract_sha256:
-                raise RunStorageError(f"short revision id collision: {self.revision_id}")
+            exact = self._target_manifest()
         return exact
+
+    def _manifest_paths(self):
+        # Path.glob silently skips inaccessible directories. An incomplete scan
+        # cannot drive resume, nonce assignment or publication of the index.
+        try:
+            directories = sorted(self.revisions_root.iterdir())
+        except FileNotFoundError:
+            return
+        for directory in directories:
+            path = directory / "manifest.json"
+            try:
+                path.stat()
+            except (FileNotFoundError, NotADirectoryError):
+                continue
+            yield path
 
     def _read_manifests(self) -> dict[str, dict[str, Any]]:
         if self.context_token is not None and self._manifest_snapshot is not None:
@@ -1975,15 +2106,19 @@ class RunStorageController:
         started = time.perf_counter()
         manifests: dict[str, dict[str, Any]] = {}
         self.io_metrics["manifest_scans"] += 1
-        for path in sorted(self.revisions_root.glob("*/manifest.json")):
+        for path in self._manifest_paths():
             try:
                 self.io_metrics["manifest_reads"] += 1
-                value = _read_json(path)
+                value = _read_saved(f"Run revision {path.parent.name}", _read_json, path)
                 _manifest_sampling_identity(value)
                 revision_id = str(value.get("revision_id", ""))
                 if not revision_id or revision_id != path.parent.name:
                     raise RunStorageError("storage revision path identity is invalid")
                 manifests[revision_id] = value
+            except (_RunReadUnavailable, MemoryError):
+                raise
+            except FileNotFoundError as exc:
+                raise _RunReadUnavailable(f"Run revision {path.parent.name} disappeared. Retry this Run.") from exc
             except Exception as exc:
                 self.notes.append(f"provenance manifest {path.parent.name} rejected: {exc}")
         self.io_metrics["manifest_seconds"] += time.perf_counter() - started
@@ -2082,6 +2217,8 @@ class RunStorageController:
                 continue
             try:
                 chain = self._manifest_provenance_chain(manifest, manifests)
+            except (MemoryError, _RunReadUnavailable):
+                raise
             except Exception as exc:
                 self.notes.append(f"provenance chain {revision_id} rejected: {exc}")
                 continue
@@ -2104,13 +2241,15 @@ class RunStorageController:
         path = self.run_root / "project.json"
         if path.exists():
             try:
-                project = _read_json(path)
+                project = _read_index(path)
                 if int(project.get("run_storage_schema_version", -1)) == RUN_STORAGE_SCHEMA_VERSION:
                     storage_revision_id = str(project.get("canonical_storage_revision_id", ""))
                     chain = list(project.get("canonical_chain") or [])
                     if storage_revision_id in chains and chain == chains[storage_revision_id]:
                         if chain and chain[-1] in catalog:
                             return storage_revision_id, chain
+            except (MemoryError, _RunReadUnavailable):
+                raise
             except Exception as exc:
                 self.notes.append(f"canonical project head rejected: {exc}")
         candidates: list[tuple[int, str, str, str, list[str]]] = []
@@ -2216,6 +2355,10 @@ class RunStorageController:
         )
 
     def _load_entry(self, record: dict[str, Any], prompt: str) -> dict[str, Any]:
+        return _read_saved(f"saved Chunk {int(record['sequence_index']) + 1}",
+                           self._load_saved_entry, record, prompt)
+
+    def _load_saved_entry(self, record: dict[str, Any], prompt: str) -> dict[str, Any]:
         source = str(record["storage_revision_id"])
         filename = str(record["filename"])
         if Path(filename).name != filename or any(c in filename for c in "/\\") or filename in {"", ".", ".."}:
@@ -2278,6 +2421,8 @@ class RunStorageController:
                 break
             try:
                 entry = self._load_entry(records[position], prompts[position])
+            except (MemoryError, _RunReadUnavailable):
+                raise
             except Exception as exc:
                 self.notes.append(f"stored chunk {position + 1} rejected: {exc}")
                 break
@@ -2441,13 +2586,15 @@ class RunStorageController:
             return None
         canonical_id = ""
         try:
-            project = _read_json(self.run_root / "project.json")
+            project = _read_index(self.run_root / "project.json")
             canonical_id = str(project.get("canonical_storage_revision_id", ""))
             selected = manifests.get(canonical_id) or {}
             expected_chain = (selected.get("branch_provenance") or {}).get("active_chain")
             if expected_chain is not None and project.get("canonical_chain") != expected_chain:
                 canonical_id = ""
-        except (OSError, ValueError, RunStorageError):
+        except _RunReadUnavailable:
+            raise
+        except (ValueError, RunStorageError):
             pass
         ordered = sorted(manifests.values(), key=lambda m: (
             str(m.get("revision_id", "")) == canonical_id,
@@ -2474,6 +2621,8 @@ class RunStorageController:
                 entries, records = self._compatible_plan_prefix(
                     manifest, requested, stop_before=stop_before,
                 )
+            except _RunReadUnavailable:
+                raise
             except (RunStorageError, ValueError, OSError) as exc:
                 self.notes.append(f"plan prefix {manifest.get('revision_id', '')} rejected: {exc}")
                 continue
@@ -2613,6 +2762,8 @@ class RunStorageController:
                     raise RunStorageError("selected Take source record position is invalid")
                 try:
                     entry = self._load_entry(record, self.prompts[position])
+                except (MemoryError, _RunReadUnavailable):
+                    raise
                 except Exception as exc:
                     raise RunStorageError(
                         f"selected Take chunk {position + 1} failed integrity validation: {exc}"
@@ -2816,17 +2967,30 @@ class RunStorageController:
         manifests = self._read_manifests()
         canonical_id = ""
         try:
-            project = _read_json(self.run_root / "project.json")
+            project = _read_index(self.run_root / "project.json")
             canonical_id = str(project.get("canonical_storage_revision_id", ""))
             selected = manifests.get(canonical_id) or {}
             expected_chain = (selected.get("branch_provenance") or {}).get("active_chain")
             if expected_chain is not None and project.get("canonical_chain") != expected_chain:
                 canonical_id = ""
-        except (OSError, ValueError, RunStorageError):
+        except _RunReadUnavailable:
+            raise
+        except (ValueError, RunStorageError):
             pass
         # An interrupted continuation may have more durable raw groups than the
         # canonical Take. Resume only its deterministic working child, retaining
         # the canonical prefix and all existing integrity/reuse checks below.
+        if (canonical_id and self.review_manual_regenerate_from != 1
+                and manifests.get(canonical_id, {}).get("status") not in (
+                    REVISION_STATUS_REVIEW_READY, REVISION_STATUS_COMPLETE,
+                    REVISION_STATUS_INTERRUPTED, REVISION_STATUS_IN_PROGRESS)
+                and any(isinstance(row, dict) and row.get("revision_id") == canonical_id
+                        and row.get("sampling_contract_version") == SAMPLING_CONTRACT_VERSION
+                        and row.get("status") in (REVISION_STATUS_REVIEW_READY, REVISION_STATUS_COMPLETE)
+                        for row in (project.get("revisions") or []))):
+            raise RunStorageError(
+                "Saved Review manifest is missing or invalid. Check the Run folder before retrying."
+            )
         working_id = ""
         canonical = manifests.get(canonical_id) or {}
         if canonical.get("status") in {REVISION_STATUS_REVIEW_READY, REVISION_STATUS_COMPLETE}:
@@ -2856,6 +3020,8 @@ class RunStorageController:
                     manifest,
                     current_contract=contract,
                 )
+            except (MemoryError, _RunReadUnavailable):
+                raise
             except Exception as exc:
                 self.notes.append(f"review head {revision_id} rejected: {exc}")
                 continue
@@ -3186,9 +3352,9 @@ class RunStorageController:
         highest = 0
         matching: dict[int, dict[str, Any]] = {}
         if self.revisions_root.exists():
-            for path in self.revisions_root.glob("*/manifest.json"):
+            for path in self._manifest_paths():
                 try:
-                    manifest = _read_json(path)
+                    manifest = _read_saved(f"Run revision {path.parent.name}", _read_json, path)
                     lifecycle = manifest.get("nonce_lifecycle") or (manifest.get("contract") or {}).get("nonce_lifecycle") or {}
                     if str(lifecycle.get("lineage_sha256", "")) != lineage:
                         continue
@@ -3198,6 +3364,8 @@ class RunStorageController:
                         current = matching.get(nonce)
                         if current is None or str(manifest.get("updated_utc", "")) >= str(current.get("updated_utc", "")):
                             matching[nonce] = manifest
+                except (MemoryError, _RunReadUnavailable):
+                    raise
                 except Exception:
                     continue
         if resume_safe and matching:
@@ -3331,14 +3499,7 @@ class RunStorageController:
         )
 
         self.revision_root = self.revisions_root / self.revision_id
-        exact = None
-        if self._manifest_path().exists():
-            try:
-                exact = _read_json(self._manifest_path())
-            except Exception as exc:
-                self.notes.append(f"exact manifest rejected: {exc}")
-            if exact is not None and exact.get("contract_sha256") != self.contract_sha256:
-                raise RunStorageError(f"short revision id collision: {self.revision_id}")
+        exact = self._target_manifest()
 
         sealed_exact = exact
         # The working child keeps the sampling contract/nonce and references
@@ -3402,6 +3563,8 @@ class RunStorageController:
                             current_contract=contract,
                             enforce_sampling_contract=True,
                         )
+                    except (MemoryError, _RunReadUnavailable):
+                        raise
                     except Exception as exc:
                         self.notes.append(
                             f"provenance prefix {candidate.get('revision_id', '')} rejected: {exc}"
