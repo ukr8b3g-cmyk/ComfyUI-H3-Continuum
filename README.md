@@ -7,9 +7,11 @@
 **New in 4.0.0** — Continuum protects saved Takes when a history read fails, improves continuation with external seeds, Kitchen, Spectrum and KJ, and supports the optional MiniMax H3 Accelerator.
 ## Across the ice in five seconds
 
-[![A skater pushes off and opens her arms as she balances on one blade](docs/media/v4/ice.webp)](docs/media/v4/ice.mp4)
+**For sound**, press ▶ in the player below, then click the speaker icon to unmute.
 
-**[Watch with sound · 1536 × 864](docs/media/v4/ice.mp4)** · [Get this workflow and image](examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip) · [Prompts and render settings](docs/V4_SAMPLES.md)
+https://github.com/user-attachments/assets/3301a0ed-450c-4c5a-8b79-c2b6b6faf8a0
+
+[Get this workflow and image](examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip) · [Prompts and render settings](docs/V4_SAMPLES.md)
 
 The camera tracks the skater from her first push to a glide on one blade. We used one portrait reference and rendered the full five seconds with **Singularity V3 × 10ErosMax Raw and Pika H3 Flex Ref2VA**.
 
@@ -29,20 +31,23 @@ The camera tracks the skater from her first push to a glide on one blade. We use
 
 ## Give me a smile! · 5 seconds
 
-[![A photographer turns under a flower arch and lifts her camera](docs/media/v4/dasiwa.webp)](docs/media/v4/dasiwa.mp4)
+https://github.com/user-attachments/assets/3129c203-fc4d-4557-bda5-4120ae45836d
 
-**[Hear the voice and the shutter · 1536 × 864](docs/media/v4/dasiwa.mp4)** · [Reference and prompt](docs/V4_SAMPLES.md#dasiwa)
+[Reference and prompt](docs/V4_SAMPLES.md#dasiwa)
 
 The photographer turns, says “Give me a smile!”, takes the picture and lowers her camera with a grin. We reused just her portrait from the harbor scene and moved the action to a flower arch. This fresh five-second render uses **DaSiWa GXS3 v6** with **Pika H3 Flex Ref2VA** and the same six-step schedule as the skating shot.
 
 ## Dialogue and close-up motion
 
-| At the harbor · 2 × 5 s | Blue morpho · 5 s |
-| --- | --- |
-| [![A photographer asks a question and a traveler answers](docs/media/v4/harbor.webp)](docs/media/v4/harbor.mp4) | [![A blue butterfly opens its wings on a fingertip](docs/media/v4/wing.webp)](docs/media/v4/wing.mp4) |
-| [Listen for the reply at the five-second join](docs/media/v4/harbor.mp4) | [Watch the wings at full resolution](docs/media/v4/wing.mp4) |
+### At the harbor · 2 × 5 s
 
-The harbor uses official Ref2VA. The butterfly and the rainy street below use official FL2VA. All three use no LoRA. Select a silent preview to open its MP4 with sound, or open `docs/media/v4/index.html` locally to play all five clips.
+https://github.com/user-attachments/assets/da86dd62-76e6-4052-b8c1-538953b549c2
+
+### Blue morpho · 5 s
+
+https://github.com/user-attachments/assets/888d67d5-e701-424c-866f-8a215d213ef5
+
+The harbor uses official Ref2VA. The butterfly and the rainy street below use official FL2VA. All three use no LoRA.
 
 ## Make ten seconds in two runs
 
@@ -72,9 +77,26 @@ Use `Timeline` for numbered chunks or time ranges. Choose `List` for blocks sepa
 
 ## Make 15 seconds in one run
 
-**After the rain** · [Play with sound · 15 s](docs/media/v4/lantern.mp4) · [Opening image and three-part prompt](docs/V4_SAMPLES.md)
+**After the rain · 15 s** · [Opening image and three-part prompt](docs/V4_SAMPLES.md)
 
-[![A woman holds a red paper umbrella on a rain-washed stone lane](docs/media/v4/lantern.webp)](docs/media/v4/lantern.mp4)
+https://github.com/user-attachments/assets/c290381b-4694-459c-a697-c9cfbfc99d3b
+
+<details>
+<summary>Alternative previews and original MP4 files</summary>
+
+Original MP4 files · [Ice](docs/media/v4/ice.mp4) · [Photographer](docs/media/v4/dasiwa.mp4) · [Harbor](docs/media/v4/harbor.mp4) · [Butterfly](docs/media/v4/wing.mp4) · [Rain](docs/media/v4/lantern.mp4)
+
+![A skater pushes off and opens her arms as she balances on one blade](docs/media/v4/ice.webp)
+
+![A photographer turns under a flower arch and lifts her camera](docs/media/v4/dasiwa.webp)
+
+![A photographer asks a question and a traveler answers](docs/media/v4/harbor.webp)
+
+![A blue butterfly opens its wings on a fingertip](docs/media/v4/wing.webp)
+
+![A woman holds a red paper umbrella on a rain-washed stone lane](docs/media/v4/lantern.webp)
+
+</details>
 
 She turns to the camera, says “ねえ、雨やんだみたい” (“Hey, I think the rain has stopped”), then turns away and walks down the lane. The two joins are at about 5.17 and 10.13 seconds.
 

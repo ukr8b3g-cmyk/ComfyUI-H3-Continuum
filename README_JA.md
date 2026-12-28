@@ -7,9 +7,11 @@
 **4.0.0の変更点**　保存履歴を読み込めないときの上書きを防ぎ、外部シードやKitchen、Spectrum、KJを使った継続処理を改善しました。MiniMax H3 Acceleratorも任意で使えます。
 ## 氷上の5秒を作る
 
-[![朝の湖で、スケーターが氷を蹴り、腕を広げて片足で滑る](docs/media/v4/ice.webp)](docs/media/v4/ice.mp4)
+**音声付きで見るには**、下の動画で ▶ を押し、プレイヤーのスピーカーアイコンでミュートを解除してください。
 
-**[音声付きで見る · 1536 × 864](docs/media/v4/ice.mp4)** · [この作例のZIP](examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip) · [プロンプトと生成条件](docs/V4_SAMPLES.md)
+https://github.com/user-attachments/assets/3301a0ed-450c-4c5a-8b79-c2b6b6faf8a0
+
+[この作例のZIP](examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip) · [プロンプトと生成条件](docs/V4_SAMPLES.md)
 
 氷を蹴る瞬間から、両腕を広げて片足で滑るまでを横から追います。1枚の写真を人物の参照に使い、**Singularity V3 × 10ErosMax Raw ＋ Pika H3 Flex Ref2VA** で5秒を一度に生成しました。
 
@@ -29,20 +31,23 @@
 
 ## 写真家のひと言 · 5秒
 
-[![花のアーチの下で写真家が振り向き、カメラを構える](docs/media/v4/dasiwa.webp)](docs/media/v4/dasiwa.mp4)
+https://github.com/user-attachments/assets/3129c203-fc4d-4557-bda5-4120ae45836d
 
-**[声とシャッター音を聴く · 1536 × 864](docs/media/v4/dasiwa.mp4)** · [参照画像とプロンプト](docs/V4_SAMPLES.md#dasiwa)
+[参照画像とプロンプト](docs/V4_SAMPLES.md#dasiwa)
 
 「Give me a smile!」と声をかけ、カメラを構えて撮影し、もう一度こちらに笑顔を向けます。港の作例から女性の写真だけを使い、花のアーチの下に場面を移しました。モデルは **DaSiWa GXS3 v6 通常版**、LoRAは **Pika H3 Flex Ref2VA** です。氷上と同じ6ステップで、新しく5秒を生成しました。
 
 ## 会話と小さな動きで見る作例
 
-| 港での会話 · 5秒 × 2 | 青い蝶 · 5秒 |
-| --- | --- |
-| [![港でカメラを持つ女性が話しかけ、男性が答える](docs/media/v4/harbor.webp)](docs/media/v4/harbor.mp4) | [![指先の青い蝶が羽を広げる](docs/media/v4/wing.webp)](docs/media/v4/wing.mp4) |
-| [5秒の継ぎ目で相手の返事を聴く](docs/media/v4/harbor.mp4) | [羽ばたきを原寸で見る](docs/media/v4/wing.mp4) |
+### 港での会話 · 5秒 × 2
 
-港は公式Ref2VA、蝶と後半の「雨上がり」は公式FL2VAで、いずれもLoRAなしです。ページ内のプレビューは無音です。音声付きのMP4は各画像から開けます。手元では `docs/media/v4/index.html` で5本を再生できます。
+https://github.com/user-attachments/assets/da86dd62-76e6-4052-b8c1-538953b549c2
+
+### 青い蝶 · 5秒
+
+https://github.com/user-attachments/assets/888d67d5-e701-424c-866f-8a215d213ef5
+
+港は公式Ref2VA、蝶と後半の「雨上がり」は公式FL2VAで、いずれもLoRAなしです。
 
 ## 5秒ずつ確認して10秒の動画を作る
 
@@ -72,9 +77,26 @@ She holds the pose as the same camera follows.
 
 ## 15秒を一度に作る
 
-**雨上がり**　[15秒・音声付き](docs/media/v4/lantern.mp4) · [使用画像と3区間のプロンプト](docs/V4_SAMPLES.md)
+**雨上がり · 15秒** · [使用画像と3区間のプロンプト](docs/V4_SAMPLES.md)
 
-[![赤い和傘を持つ女性と、雨上がりの石畳の道](docs/media/v4/lantern.webp)](docs/media/v4/lantern.mp4)
+https://github.com/user-attachments/assets/c290381b-4694-459c-a697-c9cfbfc99d3b
+
+<details>
+<summary>再生できない場合の無音プレビューとオリジナルMP4</summary>
+
+元のMP4 · [氷上](docs/media/v4/ice.mp4) · [写真家](docs/media/v4/dasiwa.mp4) · [港](docs/media/v4/harbor.mp4) · [蝶](docs/media/v4/wing.mp4) · [雨上がり](docs/media/v4/lantern.mp4)
+
+![朝の湖で、スケーターが氷を蹴り、腕を広げて片足で滑る](docs/media/v4/ice.webp)
+
+![花のアーチの下で写真家が振り向き、カメラを構える](docs/media/v4/dasiwa.webp)
+
+![港でカメラを持つ女性が話しかけ、男性が答える](docs/media/v4/harbor.webp)
+
+![指先の青い蝶が羽を広げる](docs/media/v4/wing.webp)
+
+![赤い和傘を持つ女性と、雨上がりの石畳の道](docs/media/v4/lantern.webp)
+
+</details>
 
 女性がこちらを向き、「ねえ、雨やんだみたい」と話し、振り返って石畳の道を歩き出します。区間のつなぎ目は約5.17秒と10.13秒です。
 
