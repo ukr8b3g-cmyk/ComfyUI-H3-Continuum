@@ -263,11 +263,11 @@
         "ver": "0.50.0"
       },
       "widgets_values": [
-        "alpine-skater.png",
+        "alpine-skater.webp",
         "image"
       ],
       "widgets_values_named": {
-        "image": "alpine-skater.png",
+        "image": "alpine-skater.webp",
         "upload": "image"
       },
       "color": "#4e352c",

@@ -1,5 +1,9 @@
 # Public development log
 
+## Lightweight V4 examples
+
+Checked all three graphs through Chrome load and reload on CPU. Verified the shared WebP, JSON copies and ZIP contents. The original 4.0.0 GPU results refer to the original inputs. No new sampling run.
+
 ## 4.0.0 — V4 examples and compatibility review
 
 - Aligned the new workflow family with the package major version while retaining V3.9 display labels, public IDs and all existing workflow bytes.

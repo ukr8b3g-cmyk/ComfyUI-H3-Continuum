@@ -147,6 +147,7 @@ write-h3-v39-reference-prompts/
 !docs/images/v4/
 docs/images/v4/*
 !docs/images/v4/*.png
+!docs/images/v4/alpine-skater.webp
 !docs/media/
 docs/media/*
 !docs/media/v4/

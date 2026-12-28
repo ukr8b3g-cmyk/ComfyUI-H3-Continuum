@@ -2,7 +2,7 @@ H3 Continuum 4.0.0 — V4 validation scope
 
 Use docs/RELEASE_NOTES_V400.md for the test matrix and limits of this release.
 The V4 examples are MiniMax_H3_Continuum_V4.zip, MiniMax_H3_Continuum_V4_Pika.zip and MiniMax_H3_Continuum_V4_Accelerator.zip.
-Each ZIP includes an exact copy of the gallery graph and its own input images. No model weights are distributed.
+Each ZIP includes an exact copy of the gallery graph and any required input. Standard has none. Pika and Accelerator share alpine-skater.webp. No model weights are distributed.
 
 The checks distinguish CPU tests, JavaScript fixtures, Chrome workflow serialization and GPU sampling.
 The principal acceptance check is a second Queue that reuses Chunk 1 and generates only Chunk 2.

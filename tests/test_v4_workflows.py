@@ -24,9 +24,8 @@ def test_gallery_workflow_and_input_package_match(name):
     assert (EXAMPLES / (name + ".jpg")).read_bytes().startswith(b"\xff\xd8\xff")
     nodes = json.loads(payload)["nodes"]
     images = {node["widgets_values_named"]["image"] for node in nodes if node["type"] == "LoadImage"}
-    assert images == ({"alpine-skater.png"} if name in {STANDARD, PIKA} else {
-        "harbor-photographer.png", "harbor-traveler.png",
-    })
+    assert images == (set() if name == STANDARD else {"alpine-skater.webp"})
+    assert sum(node["type"] == "LoadImage" for node in nodes) == len(images)
     with ZipFile(graph.with_suffix(".zip")) as archive:
         assert archive.testzip() is None
         assert sorted(archive.namelist()) == sorted([graph.name, *("input/" + fn for fn in images)])
@@ -76,7 +75,7 @@ def test_v4_links_and_review_defaults(name):
         )
     else:
         assert s["generation_mode"] == "Review Each Chunk" and (s["chunks"], s["chunk_seconds"]) == (2, 5)
-        assert (s["width"], s["height"], values[228]["fps"]) == (704, 416, 24)
+        assert (s["width"], s["height"], values[228]["fps"]) == ((512, 288, 24) if name == STANDARD else (704, 416, 24))
         assert prompt.index("[Chunk 2]") > 1
         assert destinations[312, "model"] == destinations[153, "model"]
     assert destinations[228, "images"] == destinations[228, "audio"] == 306
@@ -89,7 +88,7 @@ def test_v4_links_and_review_defaults(name):
         assert "LoraLoaderModelOnly" not in types
         assert values[147]["unet_name"].endswith("minimax_h3_fl2va_pruned_int8_convrot.safetensors")
         assert values[153]["steps"] == 20 and destinations[312, "model"] == 147
-        assert destinations[312, "first_frame"] == 301 and (312, "reference_images") not in destinations
+        assert (312, "first_frame") not in destinations and (312, "reference_images") not in destinations
     elif name == PIKA:
         assert {node["properties"]["cnr_id"] for node in nodes.values()} == {"comfy-core", "comfyui-h3-continuum"}
         assert values[147]["unet_name"].endswith("Minimax-h3_SingularityV3_x_10ErosMaxRaw_ref2va_pruned_int8_convrot.safetensors")
@@ -111,4 +110,17 @@ def test_v4_links_and_review_defaults(name):
         assert values[361]["tiny_vae"] == "none" and (361, "vae") not in destinations and (361, "audio_vae") not in destinations
         assert destinations[312, "reference_images"] == 348 and (312, "first_frame") not in destinations
         assert values[348]["reference_use"] == "All chunks"
-        assert [destinations[348, f"reference_image_{i}"] for i in (1, 2)] == [301, 302]
+        assert destinations[348, "reference_image_1"] == 301 and (348, "reference_image_2") not in destinations
+
+
+def test_light_bundle_has_one_shared_reference():
+    with ZipFile(EXAMPLES / (STANDARD + "_Light.zip")) as archive:
+        assert archive.testzip() is None
+        members = archive.namelist()
+        assert sorted(members) == sorted([
+            STANDARD + ".json", PIKA + ".json", ACCELERATOR + ".json",
+            "input/alpine-skater.webp", "START_HERE_EN.txt", "START_HERE_JA.txt",
+        ])
+        for name in (STANDARD, PIKA, ACCELERATOR):
+            assert archive.read(name + ".json") == (EXAMPLES / (name + ".json")).read_bytes()
+        assert archive.read("input/alpine-skater.webp") == (ROOT / "docs/images/v4/alpine-skater.webp").read_bytes()

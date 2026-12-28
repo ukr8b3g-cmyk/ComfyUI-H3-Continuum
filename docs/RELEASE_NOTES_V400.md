@@ -22,9 +22,9 @@ To update, keep one copy of Continuum in `custom_nodes`. Restart ComfyUI and ref
 
 | V4 package | Inputs and model | Sampler |
 | --- | --- | --- |
-| [Standard](../examples/workflows/MiniMax_H3_Continuum_V4.zip) | One opening image, official FL2VA INT8, no LoRA | Euler, simple, 20 steps |
-| [Singularity + Pika](../examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip) | One appearance reference, Singularity Raw Ref2VA INT8 and Pika H3 Flex Ref2VA v1 at 1.0 | LCM, Manual Sigmas, 6 steps |
-| [Accelerator](../examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.zip) | Two character references, Singularity V3 × 10ErosMax **Raw** Ref2VA INT8 and a separate LightX2V Ref2V v1.1 LoRA at 1.0 | Euler, simple, 8 steps, Balanced |
+| [Standard](https://raw.githubusercontent.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/v4.0.0/examples/workflows/MiniMax_H3_Continuum_V4.zip) | One opening image, official FL2VA INT8, no LoRA | Euler, simple, 20 steps |
+| [Singularity + Pika](https://raw.githubusercontent.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/v4.0.0/examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip) | One appearance reference, Singularity Raw Ref2VA INT8 and Pika H3 Flex Ref2VA v1 at 1.0 | LCM, Manual Sigmas, 6 steps |
+| [Accelerator](https://raw.githubusercontent.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/v4.0.0/examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.zip) | Two character references, Singularity V3 × 10ErosMax **Raw** Ref2VA INT8 and a separate LightX2V Ref2V v1.1 LoRA at 1.0 | Euler, simple, 8 steps, Balanced |
 
 Standard and Accelerator use `Review Each Chunk` at 704 × 416 for two five-second chunks. Pika renders the [skating shot](media/v4/ice.mp4) at 1536 × 864 in one five-second `Full Run`. All three use Timeline at 24 fps. ZIPs contain the graph and input pictures. [Get the weights separately](V4_WORKFLOWS.md).
 

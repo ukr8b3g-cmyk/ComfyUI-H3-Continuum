@@ -194,60 +194,15 @@
       }
     },
     {
-      "id": 301,
-      "type": "LoadImage",
+      "id": 188,
+      "type": "PrimitiveStringMultiline",
       "pos": [
         705,
         110
       ],
       "size": [
         505,
-        425
-      ],
-      "flags": {},
-      "order": 5,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "IMAGE",
-          "type": "IMAGE",
-          "links": [
-            8
-          ]
-        },
-        {
-          "name": "MASK",
-          "type": "MASK",
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "LoadImage",
-        "cnr_id": "comfy-core",
-        "ver": "0.50.0"
-      },
-      "widgets_values": [
-        "alpine-skater.png",
-        "image"
-      ],
-      "widgets_values_named": {
-        "image": "alpine-skater.png",
-        "upload": "image"
-      },
-      "color": "#4e352c",
-      "bgcolor": "#332923"
-    },
-    {
-      "id": 188,
-      "type": "PrimitiveStringMultiline",
-      "pos": [
-        705,
-        605
-      ],
-      "size": [
-        505,
-        515
+        730
       ],
       "flags": {},
       "order": 6,
@@ -370,7 +325,7 @@
         {
           "name": "first_frame",
           "type": "IMAGE",
-          "link": 8,
+          "link": null,
           "shape": 7
         },
         {
@@ -487,8 +442,8 @@
         "",
         "Automatic",
         "Manual",
-        704,
-        416,
+        512,
+        288,
         "Repeat Reference"
       ],
       "widgets_values_named": {
@@ -520,8 +475,8 @@
         "take_revision_id": "",
         "take_action": "Automatic",
         "size_source": "Manual",
-        "width": 704,
-        "height": 416,
+        "width": 512,
+        "height": 288,
         "video_reference_mode": "Repeat Reference"
       },
       "color": "#1d4747",
@@ -923,14 +878,6 @@
       "STRING"
     ],
     [
-      8,
-      301,
-      0,
-      312,
-      6,
-      "IMAGE"
-    ],
-    [
       9,
       136,
       0,
@@ -1059,12 +1006,12 @@
     },
     {
       "id": 2,
-      "title": "02   First image  +  Timeline",
+      "title": "02   Timeline",
       "bounding": [
         685,
         32,
         545,
-        1118
+        850
       ],
       "color": "#e0a274",
       "font_size": 26,

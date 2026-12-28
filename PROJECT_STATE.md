@@ -1,5 +1,7 @@
 # H3 Continuum 4.0.0 — V4 source status
 
+The examples on main use text only for Standard and one shared WebP for Pika and Accelerator. The v4.0.0 tag preserves the original samples.
+
 Package **4.0.0** introduces the V4 workflow family. The [3.10.4 release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.10.4) remains the reference for the preceding generation. Registry submission remains on hold.
 
 ## Current scope

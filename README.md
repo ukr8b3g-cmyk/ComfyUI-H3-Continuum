@@ -17,14 +17,16 @@ The camera tracks the skater from her first push to a glide on one blade. We use
 
 ## Choose a V4 workflow
 
+**[Download all three lightweight workflows](examples/MiniMax_H3_Continuum_V4_Light.zip)** (359 KiB). Standard needs no image. Pika and Accelerator share one WebP.
+
 | Goal | Workflow and image | Starting settings |
 | --- | --- | --- |
-| Watch the first five seconds before continuing | **[Standard ZIP](examples/workflows/MiniMax_H3_Continuum_V4.zip)** · [JSON](examples/workflows/MiniMax_H3_Continuum_V4.json) | The same picture as the first frame. Official FL2VA, no LoRA, 704 × 416. Two runs of five seconds each. |
+| Start from text | **[Standard ZIP](examples/workflows/MiniMax_H3_Continuum_V4.zip)** · [JSON](examples/workflows/MiniMax_H3_Continuum_V4.json) | No image. Official FL2VA, no LoRA, 512 × 288, 20 steps. Review after each 5 s. |
 | Try the skating shot above | **[Singularity + Pika ZIP](examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip)** · [JSON](examples/workflows/MiniMax_H3_Continuum_V4_Pika.json) | One appearance reference. LCM, 6 steps, 1536 × 864. Press Run once. |
-| Direct two people using separate photos | **[Accelerator ZIP](examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.zip)** · [JSON](examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.json) | Singularity + LightX2V, 8 steps, two five-second runs. Requires KJNodes and Accelerator. |
+| Continue with one reference | **[Accelerator ZIP](examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.zip)** · [JSON](examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.json) | Singularity + LightX2V, 704 × 416, 8 steps, 2 × 5 s. Requires KJNodes and Accelerator. |
 
 1. [Install Continuum and choose the weights](docs/V4_WORKFLOWS.md). Each ZIP includes the graph and pictures. Get the weights separately.
-2. Unzip the example, copy the pictures from `input/` into `ComfyUI/input/` and drop the JSON onto a new canvas.
+2. Standard needs only the JSON. For Pika and Accelerator, copy the same `input/alpine-skater.webp` to `ComfyUI/input/` once. Drop the JSON onto a new canvas.
 3. Check the loaders and press **Run**. Pika finishes in one run. For Standard and Accelerator, watch the first five seconds, select **Use it and continue** on the Sampler and press **Run** again.
 
 **Upgrading?** Keep your existing workflows, Takes and external nodes. V4 names the examples for package 4.x. The Sampler and Reference Images still say **V3.9** for compatibility. Restart ComfyUI and refresh your browser with **Ctrl+F5**.
@@ -50,8 +52,6 @@ https://github.com/user-attachments/assets/888d67d5-e701-424c-866f-8a215d213ef5
 The harbor uses official Ref2VA. The butterfly and the rainy street below use official FL2VA. All three use no LoRA.
 
 ## Make ten seconds in two runs
-
-![Standard workflow showing the skater, both prompt sections and Ready to Queue](docs/images/v4/standard-start.png)
 
 1. **Tell the whole story first.** In the Standard graph, find **Text (Multiline)** in group **02**. It feeds the Sampler's **Sequence Prompt**. Use `Timeline`. Put each header on a line of its own.
 2. **Generate the first half.** In **03** check `Chunks` = 2, `Seconds per Chunk` = 5 and `Total Length` = 10 seconds. Set `Run` to `Review Each Chunk`, `Progress` to `On — Resume and Takes available` and `Control After Generate` to `fixed`. At `Ready to Queue`, press ComfyUI **Run** (`Queue`).

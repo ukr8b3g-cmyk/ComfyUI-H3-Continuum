@@ -2,7 +2,7 @@
 
 [Quick start](../README.md) · [日本語](V4_WORKFLOWS_JA.md) · [Earlier workflows](PREVIOUS_VERSIONS.md)
 
-**Choose Pika for the five-second skating shot, or Standard to continue from an opening image.** The optional Accelerator example takes two separate character photos.
+Start with Standard for text only. Pika and Accelerator share one skater photo.
 
 ## 1. Install once
 
@@ -31,11 +31,11 @@ Set **Load CLIP → type** to `minimax`. If you use shared model folders, select
 
 ## 3. Open the example
 
-Unzip one package. Copy its `input/` files into `ComfyUI/input/`, or use **Load Image → choose file to upload**. Drop the JSON onto a new canvas. If you downloaded only the JSON, the images are also available below. The pictures are ordinary inputs you can replace before starting a new Run.
+Standard needs only the JSON. For Pika and Accelerator, copy the same `input/alpine-skater.webp` to `ComfyUI/input/` once. Drop the JSON onto a new canvas.
 
 ### Pika · Render the skating shot in one run
 
-[Singularity + Pika ZIP](../examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip) · [JSON](../examples/workflows/MiniMax_H3_Continuum_V4_Pika.json) · [Reference](images/v4/alpine-skater.png) · [Result](media/v4/ice.mp4)
+[Singularity + Pika ZIP](../examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip) · [JSON](../examples/workflows/MiniMax_H3_Continuum_V4_Pika.json) · [Reference](images/v4/alpine-skater.webp) · [Result](https://cdn.jsdelivr.net/gh/ukr8b3g-cmyk/ComfyUI-H3-Continuum@5cbe961afd8785220b09199549a80dd9ac25175a/docs/media/v4/ice.mp4)
 
 1. In **01**, choose Singularity Raw Ref2VA and Pika H3 Flex **Ref2VA** at strength 1.0. Leave out baked Turbo weights, FL2VA LoRAs and LightX2V. You can run this graph without KJNodes or Accelerator.
 2. **02** sends the skater to `reference_image_1` in **03**. This guides her appearance and leaves the opening composition free to change.
@@ -47,31 +47,24 @@ Unzip one package. Copy its `input/` files into `ComfyUI/input/`, or use **Load 
 1.0, 0.972973, 0.923077, 0.8, 0.571429, 0.333333, 0.0
 ~~~
 
-### Standard · One first frame
+### Standard · Text only
 
-[Standard ZIP](../examples/workflows/MiniMax_H3_Continuum_V4.zip) · [JSON](../examples/workflows/MiniMax_H3_Continuum_V4.json) · [Skater](images/v4/alpine-skater.png)
+[Standard ZIP](../examples/workflows/MiniMax_H3_Continuum_V4.zip) · [JSON](../examples/workflows/MiniMax_H3_Continuum_V4.json)
 
-![Standard workflow, from the FL2VA loader to Review, decoding and Save Video](images/v4/standard-overview.png)
-
-- **01** loads the official FL2VA model. **02** sends the picture to `first_frame` and the entire script to `Sequence Prompt`. **03** handles generation and Review.
+Enter both chunks in **Text (Multiline)** before the first run. Leave **First Image** disconnected.
 - **04** decodes and finalizes the accepted video and audio. **05** saves the MP4 and shows status reports. Keep the two VAE connections separate.
-- This example uses 20 steps, Euler, a simple schedule, no LoRA and Decode Cache Helper on Auto. The first frame is a starting pose. The second chunk continues from generated motion.
+- FL2VA · 512 × 288 · Euler · simple · 20 steps · no LoRA
 
-### Accelerator · Two character references
+### Accelerator · One reference
 
-[Accelerator ZIP](../examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.zip) · [JSON](../examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.json) · [Photographer / R1](images/v4/harbor-photographer.png) · [Traveler / R2](images/v4/harbor-traveler.png)
+[Accelerator ZIP](../examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.zip) · [JSON](../examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.json) · [R1](images/v4/alpine-skater.webp)
 
-![Accelerator workflow with one model chain, two reference slots, Review and MP4 output](images/v4/accelerator-overview.png)
 
+704 × 416, two 5-second chunks.
 **01** loads the regular **Raw Ref2VA** model. Apply the separate LightX2V Ref2V v1.1 LoRA **once**, at strength 1.0. This example uses eight steps with that pairing. A TurboFusion model with a baked-in speed LoRA would be a different configuration.
 
-| Model path | Reference path |
-| --- | --- |
-| ![Model, LoRA, KJ preview, Kitchen and Balanced](images/v4/accelerator-model.png) | ![Both people feed Reference Images, then the Sampler](images/v4/accelerator-pair.png) |
-| The final MODEL feeds **both** BasicScheduler and the Sampler. | Use `@R1` for the photographer and `@R2` for the traveler. |
-
 - Keep **Model Preview Override** on the MODEL path. Set `tiny_vae` to `none` and leave its `vae` and `audio_vae` inputs empty. The Sampler and Decode Cache Helper still need their VAEs.
-- Select `comfy kitchen attention` and `Balanced`. **02** supplies the text and VAEs. **03** routes both images through **Reference Images → All chunks**. The references describe the subjects. Keep the Sampler's First Image empty.
+- Select `comfy kitchen attention` and `Balanced`. Connect the skater to R1 only and select **All chunks**. The final MODEL feeds both BasicScheduler and the Sampler. RefKVCache may be skipped with one reference.
 - **04** is the Sampler. **05** and **06** decode, assemble and save. Decode Cache Helper is Off for this comparison. RefKVCache is an independent optimization inside Accelerator. It can skip a small reference set.
 - To check a provider problem, bypass Accelerator in a copy **before** starting a separate Run. Keep the same MODEL path into both consumers. Changing the provider or preset midway can invalidate a saved prefix.
 

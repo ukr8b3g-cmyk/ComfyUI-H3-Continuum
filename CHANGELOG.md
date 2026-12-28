@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased — Lightweight V4 examples
+
+Standard starts from text at 512 × 288. Pika and Accelerator share one WebP. Both READMEs link to the combined archive and play the five videos inline.
+
 ## 4.0.0 — V4 workflows and reliable continuation
 
 - Added a five-second DaSiWa GXS3 v6 example with Pika and a [reproducible prompt](docs/V4_SAMPLES.md#dasiwa).

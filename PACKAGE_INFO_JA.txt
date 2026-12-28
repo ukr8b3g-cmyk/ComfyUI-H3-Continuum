@@ -1,17 +1,17 @@
 H3 Continuum 4.0.0 — V4ワークフロー
 
-標準版とAccelerator版の初期設定は5秒を2チャンク、704×416、24fps、Review Each Chunkです。
+標準版とAccelerator版の初期設定は5秒を2チャンク、24fps、Review Each Chunkです。
 最初に両チャンクの指示を入力します。前半に満足したら Use it and continue を選び、もう一度 Run を押します。
 
 標準版　MiniMax_H3_Continuum_V4.zip
-公式FL2VA、最初の1枚、20ステップ、LoRAなし。ComfyUI標準ノードとContinuumを使用します。
+公式FL2VA、512×288、画像不要、20ステップ、LoRAなし。ComfyUI標準ノードとContinuumを使用します。
 
 Pika版　MiniMax_H3_Continuum_V4_Pika.zip
 Singularity Raw Ref2VA、Pika H3 Flex Ref2VA、LCM・6ステップ。参照1枚、1536×864、24fps、Full Runで5秒を1回生成します。
 
 Accelerator版　MiniMax_H3_Continuum_V4_Accelerator.zip
 通常版のSingularity V3 × 10ErosMax Raw Ref2VA INT8とLightX2V Ref2V v1.1を強度1.0で併用。
-2枚の参照画像、8ステップ、KJ Preview Override、Kitchen INT8、Accelerator 1.1.0のBalancedを使用します。
+704×416、Pika版と共通の参照画像1枚（alpine-skater.webp）、8ステップ、KJ Preview Override、Kitchen INT8、Accelerator 1.1.0のBalancedを使用します。
 モデルの重みや第三者ノードは同梱していません。
 
 例は examples/workflows/ にあります。V3.9とV3.8X2の既存ファイルはそのままです。

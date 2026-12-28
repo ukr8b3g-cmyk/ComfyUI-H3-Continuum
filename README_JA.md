@@ -17,14 +17,16 @@ https://github.com/user-attachments/assets/3301a0ed-450c-4c5a-8b79-c2b6b6faf8a0
 
 ## V4のワークフローを選ぶ
 
+**[軽量版3本をまとめてダウンロード](examples/MiniMax_H3_Continuum_V4_Light.zip)**（約359 KiB）。標準版は画像不要です。Pika版とAccelerator版は同じWebPを1枚だけ使います。
+
 | やりたいこと | ワークフローと参照画像 | 最初の設定 |
 | --- | --- | --- |
-| 最初の5秒を見てから続きを作る | **[標準版 ZIP](examples/workflows/MiniMax_H3_Continuum_V4.zip)** · [JSON](examples/workflows/MiniMax_H3_Continuum_V4.json) | 同じ写真を先頭フレームに固定。公式FL2VA・LoRAなし、704 × 416。5秒ずつ2回 |
-| 氷上の作例と同じ動きと画質を試す | **[Singularity ＋ Pika 版 ZIP](examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip)** · [JSON](examples/workflows/MiniMax_H3_Continuum_V4_Pika.json) | 人物の参照画像1枚。LCM・6ステップ、1536 × 864。Runを1回 |
-| 2人の外見を別々の写真で指定する | **[Accelerator版 ZIP](examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.zip)** · [JSON](examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.json) | Singularity＋LightX2V、8ステップ。5秒ずつ2回。KJNodesとAcceleratorが必要です。 |
+| 文章だけで始める | **[標準版 ZIP](examples/workflows/MiniMax_H3_Continuum_V4.zip)** · [JSON](examples/workflows/MiniMax_H3_Continuum_V4.json) | 画像不要。公式FL2VA、LoRAなし、512 × 288、20ステップ。5秒ごとに確認。 |
+| 氷上の滑走を試す | **[Singularity ＋ Pika 版 ZIP](examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip)** · [JSON](examples/workflows/MiniMax_H3_Continuum_V4_Pika.json) | 人物の参照画像1枚。LCM・6ステップ、1536 × 864。Runを1回 |
+| 参照画像1枚で続きを作る | **[Accelerator版 ZIP](examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.zip)** · [JSON](examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.json) | Singularity＋LightX2V、704 × 416、8ステップ、5秒×2。KJNodesとAcceleratorが必要です。 |
 
 1. [導入手順とモデル一覧](docs/V4_WORKFLOWS_JA.md)で、選んだ版のモデルと共通の3ファイルを確認します。ZIPには画像とJSONが入っています。モデルは別途用意します。
-2. ZIPを展開し、`input/` 内の画像を `ComfyUI/input/` に置いて、JSONを新しいキャンバスにドロップします。
+2. 標準版はJSONだけで始められます。Pika版とAccelerator版は共通の画像 `input/alpine-skater.webp` を一度だけ `ComfyUI/input/` に置きます。JSONを新しいキャンバスにドロップしてください。
 3. ローダーを確認し **Run** を押します。Pika版は1回で完成です。標準版とAccelerator版は、最初の5秒を確認し、Samplerで **Use it and continue** を選んでからもう一度 **Run** を押します。
 
 **更新する方へ**　従来のワークフローとTakeをそのまま使えます。V4は4.x用の作例名です。画面のSamplerとReference Imagesは互換性のため **V3.9** 表記のままです。更新後はComfyUIを再起動し、ブラウザーを **Ctrl+F5** で更新してください。
@@ -50,8 +52,6 @@ https://github.com/user-attachments/assets/888d67d5-e701-424c-866f-8a215d213ef5
 港は公式Ref2VA、蝶と後半の「雨上がり」は公式FL2VAで、いずれもLoRAなしです。
 
 ## 5秒ずつ確認して10秒の動画を作る
-
-![標準版のスケーター画像と2チャンク分の文章、生成前のSamplerの表示](docs/images/v4/standard-start.png)
 
 1. **最初に後半まで書きます。** 標準版のグループ **02** にある **Text (Multiline)** が、Samplerの **Sequence Prompt** につながっています。形式は `Timeline` を選び、チャンクの見出しはそれぞれ独立した行にします。
 2. **前半を生成します。** **03** で `Chunks` は2、`Seconds per Chunk` は5、`Total Length` は10秒です。`Run` は `Review Each Chunk`、`Progress` は `On — Resume and Takes available`、`Control After Generate` は `fixed` にします。`Ready to Queue` が出たらComfyUIの **Run**（`Queue`）を押します。

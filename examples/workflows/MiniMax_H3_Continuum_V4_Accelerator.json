@@ -201,7 +201,7 @@
       ],
       "size": [
         460,
-        367
+        460
       ],
       "flags": {},
       "order": 5,
@@ -227,56 +227,11 @@
         "ver": "0.50.0"
       },
       "widgets_values": [
-        "harbor-photographer.png",
+        "alpine-skater.webp",
         "image"
       ],
       "widgets_values_named": {
-        "image": "harbor-photographer.png",
-        "upload": "image"
-      },
-      "color": "#4e352c",
-      "bgcolor": "#332923"
-    },
-    {
-      "id": 302,
-      "type": "LoadImage",
-      "pos": [
-        1330,
-        548
-      ],
-      "size": [
-        460,
-        367
-      ],
-      "flags": {},
-      "order": 6,
-      "mode": 0,
-      "inputs": [],
-      "outputs": [
-        {
-          "name": "IMAGE",
-          "type": "IMAGE",
-          "links": [
-            3
-          ]
-        },
-        {
-          "name": "MASK",
-          "type": "MASK",
-          "links": []
-        }
-      ],
-      "properties": {
-        "Node name for S&R": "LoadImage",
-        "cnr_id": "comfy-core",
-        "ver": "0.50.0"
-      },
-      "widgets_values": [
-        "harbor-traveler.png",
-        "image"
-      ],
-      "widgets_values_named": {
-        "image": "harbor-traveler.png",
+        "image": "alpine-skater.webp",
         "upload": "image"
       },
       "color": "#4e352c",
@@ -312,10 +267,10 @@
         "ver": "0.50.0"
       },
       "widgets_values": [
-        "[Chunk 1]\nsubject_definitions:\n<Subject 1> is the adult photographer in @R1, with a short black bob, red jacket and silver camera on the left.\n<Subject 2> is the man with dark curly hair and a blue shirt in @R2, on the right.\nsummary:\n[reference generation] One warm, naturalistic two-shot in a sunlit seaside village. Two friends stand by the harbor with white houses and a sailboat behind them. An intimate moment, clean, richly detailed travel cinematography, a gentle sea breeze.\nretention_analysis:\n<Subject 1> and <Subject 2>: partially_preserved. Preserve each face, hairstyle and clothing. Keep the single camera in the woman's hands. Adapt poses for one shared setting.\ndetailed_description:\n[Shot 1] Static eye-level medium two-shot, both faces visible. The photographer looks down at the silver camera in her hands, then turns her eyes to her friend. Her short hair lifts in the breeze. With a playful smile she asks in a warm clear female voice: <d>[English] Guess what I just caught on camera?</d> The man leans in a little, interested and silent. They end looking at each other, the camera still held at her chest.\noverall_soundscape:\nOne close, clear female voice over gentle lapping waves and a faint seabird in the distance.\nnon_diegetic_music:\nN/A\n[Chunk 2]\nsubject_definitions:\n<Subject 1> is the adult photographer in @R1 on the left, wearing a red jacket.\n<Subject 2> is the curly-haired man in the blue shirt in @R2 on the right.\nsummary:\n[reference generation] Same harbor, same natural light, same steady two-shot. A candid exchange between two friends.\nretention_analysis:\n<Subject 1> and <Subject 2>: partially_preserved. Keep their faces, hair, clothing, positions and the single silver camera. Let expressions change naturally.\ndetailed_description:\nContinuation of Chunk 1. The photographer is looking at the man, her camera held at her chest. He glances at the lens, raises one eyebrow and answers her with an amused, clear male voice: <d>[English] Let me guess. Another seagull?</d> She keeps quiet and responds with a broad grin, tilting her head slightly. He smiles back. The breeze moves their hair, sunlight glitters on the water, and the camera view stays still.\noverall_soundscape:\nOne close male voice over the same gentle sound of water. A distant gull calls after the reply.\nnon_diegetic_music:\nN/A"
+        "[Chunk 1]\n[Shot 1] The skater in @R1 in a sapphire dress glides to the right across a frozen alpine lake at dawn. The camera tracks beside her at waist height, keeping her whole body and both skates visible. Two quick strokes send a fine spray of ice into the light. She settles into a long glide on one blade with her arms outstretched.\noverall_soundscape:\nCrisp blade strokes and a steady soft wind. No speech or music.\n\n[Chunk 2]\n[Shot 1] Continue the glide of the skater in @R1. Still on the same edge with her arms open, she lifts her free leg behind her into a graceful spiral. She holds the position as the camera widens to reveal the glowing mountain peaks reflected in the ice. Keep the same light and direction of travel.\noverall_soundscape:\nThe hiss of a single blade and the same soft alpine wind. No speech or music."
       ],
       "widgets_values_named": {
-        "value": "[Chunk 1]\nsubject_definitions:\n<Subject 1> is the adult photographer in @R1, with a short black bob, red jacket and silver camera on the left.\n<Subject 2> is the man with dark curly hair and a blue shirt in @R2, on the right.\nsummary:\n[reference generation] One warm, naturalistic two-shot in a sunlit seaside village. Two friends stand by the harbor with white houses and a sailboat behind them. An intimate moment, clean, richly detailed travel cinematography, a gentle sea breeze.\nretention_analysis:\n<Subject 1> and <Subject 2>: partially_preserved. Preserve each face, hairstyle and clothing. Keep the single camera in the woman's hands. Adapt poses for one shared setting.\ndetailed_description:\n[Shot 1] Static eye-level medium two-shot, both faces visible. The photographer looks down at the silver camera in her hands, then turns her eyes to her friend. Her short hair lifts in the breeze. With a playful smile she asks in a warm clear female voice: <d>[English] Guess what I just caught on camera?</d> The man leans in a little, interested and silent. They end looking at each other, the camera still held at her chest.\noverall_soundscape:\nOne close, clear female voice over gentle lapping waves and a faint seabird in the distance.\nnon_diegetic_music:\nN/A\n[Chunk 2]\nsubject_definitions:\n<Subject 1> is the adult photographer in @R1 on the left, wearing a red jacket.\n<Subject 2> is the curly-haired man in the blue shirt in @R2 on the right.\nsummary:\n[reference generation] Same harbor, same natural light, same steady two-shot. A candid exchange between two friends.\nretention_analysis:\n<Subject 1> and <Subject 2>: partially_preserved. Keep their faces, hair, clothing, positions and the single silver camera. Let expressions change naturally.\ndetailed_description:\nContinuation of Chunk 1. The photographer is looking at the man, her camera held at her chest. He glances at the lens, raises one eyebrow and answers her with an amused, clear male voice: <d>[English] Let me guess. Another seagull?</d> She keeps quiet and responds with a broad grin, tilting her head slightly. He smiles back. The breeze moves their hair, sunlight glitters on the water, and the camera view stays still.\noverall_soundscape:\nOne close male voice over the same gentle sound of water. A distant gull calls after the reply.\nnon_diegetic_music:\nN/A"
+        "value": "[Chunk 1]\n[Shot 1] The skater in @R1 in a sapphire dress glides to the right across a frozen alpine lake at dawn. The camera tracks beside her at waist height, keeping her whole body and both skates visible. Two quick strokes send a fine spray of ice into the light. She settles into a long glide on one blade with her arms outstretched.\noverall_soundscape:\nCrisp blade strokes and a steady soft wind. No speech or music.\n\n[Chunk 2]\n[Shot 1] Continue the glide of the skater in @R1. Still on the same edge with her arms open, she lifts her free leg behind her into a graceful spiral. She holds the position as the camera widens to reveal the glowing mountain peaks reflected in the ice. Keep the same light and direction of travel.\noverall_soundscape:\nThe hiss of a single blade and the same soft alpine wind. No speech or music."
       },
       "color": "#4e352c",
       "bgcolor": "#332923"
@@ -369,7 +324,7 @@
       "type": "H3ContinuumReferenceImagesV39",
       "pos": [
         1330,
-        991
+        640
       ],
       "size": [
         460,
@@ -388,7 +343,7 @@
         {
           "name": "reference_image_2",
           "type": "IMAGE",
-          "link": 3,
+          "link": null,
           "shape": 7
         },
         {
@@ -1235,14 +1190,6 @@
       "IMAGE"
     ],
     [
-      3,
-      302,
-      0,
-      348,
-      1,
-      "IMAGE"
-    ],
-    [
       4,
       100,
       0,
@@ -1472,12 +1419,12 @@
     },
     {
       "id": 3,
-      "title": "03   R1  +  R2",
+      "title": "03   Reference  R1",
       "bounding": [
         1310,
         32,
         500,
-        1366
+        1050
       ],
       "color": "#e0a274",
       "font_size": 26,

@@ -2,7 +2,7 @@
 
 [クイックスタート](../README_JA.md) · [English](V4_WORKFLOWS.md) · [以前のワークフロー](PREVIOUS_VERSIONS.md)
 
-**氷上の動画と同じ条件で5秒を作るならPika版、1枚の絵から続きを作るなら標準版**を選びます。2人の写真を別々に指定する場合は、追加作例のAccelerator版を使えます。
+文章だけで試すなら標準版を選びます。Pika版とAccelerator版はスケーターの写真1枚を共用します。
 
 ## 1. ノードを用意する
 
@@ -31,11 +31,11 @@
 
 ## 3. 作例を開く
 
-片方のZIPを展開し、`input/` 内の画像を `ComfyUI/input/` に置きます。JSONを新しいキャンバスへドラッグしてください。画像は **Load Image → choose file to upload** からも選べます。JSONだけを入手した場合は、以下の画像リンクも利用できます。自分の画像を使うときは最初の生成前に差し替えます。
+標準版はJSONだけで始められます。Pika版とAccelerator版は共通の画像 `input/alpine-skater.webp` を一度だけ `ComfyUI/input/` に置きます。JSONを新しいキャンバスにドロップしてください。
 
 ### Pika版 · 氷上の5秒を一度に作る
 
-[Singularity ＋ Pika ZIP](../examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip) · [JSON](../examples/workflows/MiniMax_H3_Continuum_V4_Pika.json) · [参照画像](images/v4/alpine-skater.png) · [生成結果](media/v4/ice.mp4)
+[Singularity ＋ Pika ZIP](../examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip) · [JSON](../examples/workflows/MiniMax_H3_Continuum_V4_Pika.json) · [参照画像](images/v4/alpine-skater.webp) · [生成結果](https://cdn.jsdelivr.net/gh/ukr8b3g-cmyk/ComfyUI-H3-Continuum@5cbe961afd8785220b09199549a80dd9ac25175a/docs/media/v4/ice.mp4)
 
 1. **01** で通常版のSingularity Raw Ref2VAとPika H3 Flex **Ref2VA**（強度1.0）を選びます。Turbo焼き込み版、FL2VA用LoRA、LightX2Vは使いません。KJNodesとAcceleratorは不要です。
 2. **02** のスケーターの画像を **03** の `reference_image_1` に渡します。人物の外見を指定する使い方なので、最初のフレームの構図は写真から変わることがあります。
@@ -47,31 +47,24 @@
 1.0, 0.972973, 0.923077, 0.8, 0.571429, 0.333333, 0.0
 ~~~
 
-### 標準版 · 最初の1枚から動かす
+### 標準版 · 画像なし
 
-[標準版 ZIP](../examples/workflows/MiniMax_H3_Continuum_V4.zip) · [JSON](../examples/workflows/MiniMax_H3_Continuum_V4.json) · [スケーターの画像](images/v4/alpine-skater.png)
+[標準版 ZIP](../examples/workflows/MiniMax_H3_Continuum_V4.zip) · [JSON](../examples/workflows/MiniMax_H3_Continuum_V4.json)
 
-![FL2VAの読み込みからReview、デコード、動画保存までの標準ワークフロー](images/v4/standard-overview.png)
-
-- **01** で公式FL2VAを読み込みます。**02** の画像を `first_frame`、全チャンクの文章を `Sequence Prompt` へ渡します。**03** が生成とReviewを行うSamplerです。
+最初の実行前に **Text (Multiline)** に2チャンク分を入力します。**First Image** は空欄のままにします。
 - **04** は映像と音声のデコードと仕上げ、**05** はMP4保存とレポートです。映像VAEと音声VAEは別々に接続します。
-- 20ステップ、Euler、simple、LoRAなし、Decode Cache HelperはAutoです。最初の画像から動き始め、後半は生成済みの動きを引き継ぎます。
+- FL2VA · 512 × 288 · Euler · simple · 20 steps · LoRAなし
 
-### Accelerator版 · 2人の外見を別々の画像で指定する
+### Accelerator版 · 参照画像1枚
 
-[Accelerator版 ZIP](../examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.zip) · [JSON](../examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.json) · [撮影者 / R1](images/v4/harbor-photographer.png) · [旅行者 / R2](images/v4/harbor-traveler.png)
+[Accelerator版 ZIP](../examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.zip) · [JSON](../examples/workflows/MiniMax_H3_Continuum_V4_Accelerator.json) · [R1](images/v4/alpine-skater.webp)
 
-![Accelerator版のモデル経路と2枚の参照画像、Review、動画保存](images/v4/accelerator-overview.png)
 
+704 × 416、5秒 × 2チャンク。
 **01** は通常版の **Raw Ref2VA** を読み込みます。LightX2V Ref2V v1.1 LoRAを**強度1.0で1回だけ**適用し、この組み合わせで8ステップにしています。高速化LoRAを焼き込んだTurboFusion版は別構成です。
 
-| モデルの接続 | 参照画像の接続 |
-| --- | --- |
-| ![モデル、LoRA、KJプレビュー、Kitchen、Balancedの順に接続](images/v4/accelerator-model.png) | ![2人の画像をReference ImagesからSamplerへ渡す](images/v4/accelerator-pair.png) |
-| 最終MODEL出力を **BasicSchedulerとSamplerの両方** へ渡します。 | `@R1` は撮影者、`@R2` は旅行者です。 |
-
 - **Model Preview Override** はMODEL経路に置き、`tiny_vae` は `none`、このノードの `vae` と `audio_vae` は未接続にします。SamplerとDecode Cache HelperのVAE接続は残します。
-- `comfy kitchen attention` と `Balanced` を選びます。**02** はテキストとVAE、**03** は2枚の参照画像です。**Reference Images → All chunks** を使い、両方のチャンクに同じ2人の外見を指定します。SamplerのFirst Imageは空欄です。
+- `comfy kitchen attention` と `Balanced` を選びます。スケーターをR1だけに接続し、**All chunks** を指定します。最後のMODEL出力をBasicSchedulerとSamplerの両方に接続します。画像1枚ではRefKVCacheが動作しない場合があります。
 - **04** がSampler、**05** と **06** がデコード・仕上げ・保存です。検証構成ではDecode Cache HelperはOffです。Accelerator内部のRefKVCacheは別の機能で、参照量が少ないと作動しないことがあります。
 - 切り分けるときは作例のコピーでAcceleratorをバイパスし、**新しいRun**を始めます。両方のMODEL接続をそろえてください。途中でノードやプリセットを変えると、保存済みの前半を再利用できなくなる場合があります。
 

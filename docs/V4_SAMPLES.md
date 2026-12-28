@@ -2,15 +2,19 @@
 
 [English](../README.md) · [日本語](../README_JA.md) · [Local video player / ローカル再生](media/v4/index.html)
 
-[Watch with sound](media/v4/index.html) · [Weights and setup](V4_WORKFLOWS.md) · [モデルと導入手順](V4_WORKFLOWS_JA.md)
+[Weights and setup](V4_WORKFLOWS.md) · [モデルと導入手順](V4_WORKFLOWS_JA.md)
 
 All five clips use Timeline, 24 fps, five seconds per chunk and Kitchen INT8. None use Accelerator, KJ Preview Override or Spectrum. Use a new Run after changing the model or references. Results can vary across machines.
 
 全作例ともTimeline、24fps、1チャンク5秒、Kitchen INT8です。Accelerator、KJ Preview Override、Spectrumは使っていません。モデルや参照の変更後は新規Runで始めてください。環境によって結果は変わります。
 
+Use the [original v4.0.0 workflows](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/tree/v4.0.0/examples/workflows) for these renders. The lightweight examples use a different input setup.
+
+以下の作例を再現する場合は、上記リンクの公開時のワークフローを使ってください。軽量版は画像の配線と形式が異なります。
+
 ## Across the ice / 氷上の滑走
 
-[Singularity + Pika ZIP](../examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip) · Raw Ref2VA → Pika H3 Flex Ref2VA (1.0) → Kitchen → Sampler · LCM · 6 steps
+[Singularity + Pika ZIP](https://raw.githubusercontent.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/v4.0.0/examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip) · Raw Ref2VA → Pika H3 Flex Ref2VA (1.0) → Kitchen → Sampler · LCM · 6 steps
 
 Open the included graph and use the skater as R1. Run once. The following schedule is already in Manual Sigmas. The official H3 instructions below apply only to the harbor, butterfly and rainy street.
 
@@ -52,9 +56,9 @@ The videos include the original H3 audio. Sounds and movements can differ from t
 
 ## 01 · At the harbor / 港での会話
 
-[![At the harbor / 港での会話](media/v4/harbor.webp)](media/v4/harbor.mp4)
+[![At the harbor / 港での会話](media/v4/harbor.webp)](https://cdn.jsdelivr.net/gh/ukr8b3g-cmyk/ComfyUI-H3-Continuum@5cbe961afd8785220b09199549a80dd9ac25175a/docs/media/v4/harbor.mp4)
 
-[MP4 · 10 s · 1280 × 736](media/v4/harbor.mp4) · 2 × 5 s · Seed `81623142` · Review Each Chunk
+[MP4 · 10 s · 1280 × 736](https://cdn.jsdelivr.net/gh/ukr8b3g-cmyk/ComfyUI-H3-Continuum@5cbe961afd8785220b09199549a80dd9ac25175a/docs/media/v4/harbor.mp4) · 2 × 5 s · Seed `81623142` · Review Each Chunk
 
 [minimax_h3_ref2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/7361244d1a5a44bb6d1b3e72b9b2fe3d7bba968e/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors)
 
@@ -98,9 +102,9 @@ N/A
 
 ## 02 · Across the ice / 氷上の滑走
 
-[![Across the ice / 氷上の滑走](media/v4/ice.webp)](media/v4/ice.mp4)
+[![Across the ice / 氷上の滑走](media/v4/ice.webp)](https://cdn.jsdelivr.net/gh/ukr8b3g-cmyk/ComfyUI-H3-Continuum@5cbe961afd8785220b09199549a80dd9ac25175a/docs/media/v4/ice.mp4)
 
-[MP4 · 5 s · 1536 × 864](media/v4/ice.mp4) · 1 × 5 s · Seed `231781` · Full Run
+[MP4 · 5 s · 1536 × 864](https://cdn.jsdelivr.net/gh/ukr8b3g-cmyk/ComfyUI-H3-Continuum@5cbe961afd8785220b09199549a80dd9ac25175a/docs/media/v4/ice.mp4) · 1 × 5 s · Seed `231781` · Full Run
 
 [Minimax-h3_SingularityV3_x_10ErosMaxRaw_ref2va_pruned_int8_convrot.safetensors](https://huggingface.co/OliviaRossi/Minimax-H3-SingularityV3-x-10ErosMax-Ref2VA/blob/b1ffe8934a645a78b09271f6082681fd0544c2c7/Minimax-h3_SingularityV3_x_10ErosMaxRaw_ref2va_pruned_int8_convrot.safetensors) · [pika_h3_flex_ref2va_v1_bf16.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/main/loras/pika_h3_flex_ref2va_v1_bf16.safetensors)
 
@@ -122,9 +126,9 @@ N/A
 
 ## 03 · Blue wings / 青い蝶
 
-[![Blue wings / 青い蝶](media/v4/wing.webp)](media/v4/wing.mp4)
+[![Blue wings / 青い蝶](media/v4/wing.webp)](https://cdn.jsdelivr.net/gh/ukr8b3g-cmyk/ComfyUI-H3-Continuum@5cbe961afd8785220b09199549a80dd9ac25175a/docs/media/v4/wing.mp4)
 
-[MP4 · 5 s · 1536 × 864](media/v4/wing.mp4) · 1 × 5 s · Seed `76454` · Full Run
+[MP4 · 5 s · 1536 × 864](https://cdn.jsdelivr.net/gh/ukr8b3g-cmyk/ComfyUI-H3-Continuum@5cbe961afd8785220b09199549a80dd9ac25175a/docs/media/v4/wing.mp4) · 1 × 5 s · Seed `76454` · Full Run
 
 [minimax_h3_fl2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/7361244d1a5a44bb6d1b3e72b9b2fe3d7bba968e/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors)
 
@@ -146,9 +150,9 @@ N/A
 
 ## 04 · After the rain / 雨上がり
 
-[![After the rain / 雨上がり](media/v4/lantern.webp)](media/v4/lantern.mp4)
+[![After the rain / 雨上がり](media/v4/lantern.webp)](https://cdn.jsdelivr.net/gh/ukr8b3g-cmyk/ComfyUI-H3-Continuum@5cbe961afd8785220b09199549a80dd9ac25175a/docs/media/v4/lantern.mp4)
 
-[MP4 · 15 s · 1280 × 736](media/v4/lantern.mp4) · 3 × 5 s · Seed `480971022` · Full Run
+[MP4 · 15 s · 1280 × 736](https://cdn.jsdelivr.net/gh/ukr8b3g-cmyk/ComfyUI-H3-Continuum@5cbe961afd8785220b09199549a80dd9ac25175a/docs/media/v4/lantern.mp4) · 3 × 5 s · Seed `480971022` · Full Run
 
 [minimax_h3_fl2va_pruned_int8_convrot.safetensors](https://huggingface.co/Comfy-Org/MiniMax-H3/blob/7361244d1a5a44bb6d1b3e72b9b2fe3d7bba968e/diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors)
 
@@ -187,9 +191,9 @@ N/A
 
 ## 05 · Give me a smile! / 写真家のひと言
 
-[![The photographer raises her camera under a flower arch / 花のアーチの下でカメラを構える写真家](media/v4/dasiwa.webp)](media/v4/dasiwa.mp4)
+[![The photographer raises her camera under a flower arch / 花のアーチの下でカメラを構える写真家](media/v4/dasiwa.webp)](https://cdn.jsdelivr.net/gh/ukr8b3g-cmyk/ComfyUI-H3-Continuum@5cbe961afd8785220b09199549a80dd9ac25175a/docs/media/v4/dasiwa.mp4)
 
-[MP4 · 5 s · 1536 × 864](media/v4/dasiwa.mp4) · 1 × 5 s · Seed `231781` · Full Run
+[MP4 · 5 s · 1536 × 864](https://cdn.jsdelivr.net/gh/ukr8b3g-cmyk/ComfyUI-H3-Continuum@5cbe961afd8785220b09199549a80dd9ac25175a/docs/media/v4/dasiwa.mp4) · 1 × 5 s · Seed `231781` · Full Run
 
 [DaSiWa GXS3 v6](https://civitai.com/models/2877206?modelVersionId=3530508) · [Reference R1 / 参照画像](images/v4/harbor-photographer.png) · [Pika workflow / Pika版ZIP](../examples/workflows/MiniMax_H3_Continuum_V4_Pika.zip)
 
