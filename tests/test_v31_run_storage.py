@@ -117,7 +117,8 @@ def test_three_chunks_are_committed_to_distinct_files(tmp_path):
     chunks_root = controller.revision_root / "chunks"
     raw_names = [path.name for path in chunks_root.glob("*.safetensors")]
     assert len(raw_names) == 3
-    assert all(name.startswith("rev-revision-test-txn-") for name in raw_names)
+    assert all(name.startswith("r-txn-") for name in raw_names)
+    assert all(len(name) <= 61 for name in raw_names)
     assert sorted(name.rsplit("-", 2)[-2] for name in raw_names) == [
         "chunk",
         "chunk",
@@ -1221,3 +1222,142 @@ def test_routed_manifest_rejects_corrupt_group_even_with_recomputed_root_hash():
     }
     with pytest.raises(RunStorageError, match="Reference group"):
         _manifest_sampling_identity(manifest)
+
+
+def test_short_raw_and_temp_names_keep_legacy_records_readable(tmp_path):
+    controller, hashes = _controller(tmp_path)
+    controller.commit_chunk(_entry(0), position=0)
+    record = controller.manifest["chunks"][0]
+    folder = controller.revision_root / "chunks"
+    old_name = f"rev-{controller.revision_id}-txn-{'a' * 32}-chunk-0001.safetensors"
+    old_path = folder / old_name
+    (folder / record["filename"]).rename(old_path)
+    record["filename"] = old_name
+    controller._write_manifest()
+    original_bytes = old_path.read_bytes()
+    resumed, _ = _controller(tmp_path)
+    resumed.manifest = json.loads(controller._manifest_path().read_text(encoding="utf-8"))
+    entries, records = resumed._valid_prefix(resumed.manifest, hashes)
+    assert len(entries) == 1 and records[0]["filename"] == old_name
+    resumed.commit_chunk(_entry(1), position=1)
+    assert old_path.read_bytes() == original_bytes
+    assert resumed.manifest["chunks"][0]["filename"] == old_name
+    assert len(resumed.manifest["chunks"][1]["filename"]) <= 61
+    assert not list(folder.glob("*.tmp"))
+
+
+def test_storage_preflight_exercises_real_destination_and_cleans_up(tmp_path):
+    controller, _ = _controller(tmp_path)
+    controller._write_manifest()
+    controller._check_chunk_storage()
+    folder = controller.revision_root / "chunks"
+    assert list(folder.iterdir()) == []
+    assert controller.manifest["chunks"] == []
+
+
+def test_storage_preflight_reports_failed_path(tmp_path, monkeypatch):
+    controller, _ = _controller(tmp_path)
+    controller._write_manifest()
+    from safetensors import SafetensorError
+
+    def missing_path(*args, **kwargs):
+        raise SafetensorError("synthetic path not found (os error 3)")
+
+    monkeypatch.setattr(run_storage_module, "save_file", missing_path)
+    with pytest.raises(RunStorageError, match="preflight") as error:
+        controller._check_chunk_storage()
+    assert "os error 3" in str(error.value)
+    assert str(controller.revision_root / "chunks") in str(error.value)
+    assert "length=" in str(error.value)
+    assert list((controller.revision_root / "chunks").iterdir()) == []
+    assert controller.manifest["chunks"] == []
+
+
+def test_storage_raw_save_reports_failed_destination_preserves_prefix(tmp_path, monkeypatch):
+    controller, _ = _controller(tmp_path)
+    controller.commit_chunk(_entry(0), position=0)
+    original_manifest = controller._manifest_path().read_bytes()
+    first = controller.manifest["chunks"][0]
+    folder = controller.revision_root / "chunks"
+    original = (folder / first["filename"]).read_bytes()
+    from safetensors import SafetensorError
+
+    def missing_path(tensors, filename, **kwargs):
+        assert len(run_storage_module.Path(filename).name) == 37
+        raise SafetensorError("synthetic path not found (os error 3)")
+
+    monkeypatch.setattr(run_storage_module, "save_file", missing_path)
+    with pytest.raises(RunStorageError, match="chunk 2 save") as error:
+        controller.commit_chunk(_entry(1), position=1)
+    assert "os error 3" in str(error.value)
+    assert str(folder) in str(error.value)
+    assert controller._manifest_path().read_bytes() == original_manifest
+    assert (folder / first["filename"]).read_bytes() == original
+    assert not list(folder.glob("*.tmp"))
+
+
+
+def test_legacy_long_path_boundary_uses_short_real_raw_and_temp_paths(tmp_path, monkeypatch):
+    controller, _ = _controller(tmp_path)
+    # Model a deep portable/managed install, with a directory length that made
+    # the legacy 118-character temporary basename exceed MAX_PATH.
+    padding = max(1, 180 - len(str(tmp_path / "revisions" / controller.revision_id / "chunks")) - 1)
+    controller.revisions_root = tmp_path / ("x" * padding) / "revisions"
+    controller.revision_root = controller.revisions_root / controller.revision_id
+    folder = controller.revision_root / "chunks"
+    old = folder / (".rev-" + "a" * 16 + "-txn-" + "b" * 32 + "-chunk-0001.safetensors." + "c" * 32 + ".tmp")
+    assert len(str(old)) >= 260
+    observed = []
+    real = run_storage_module.save_file
+
+    def reject_legacy_length(tensors, filename, **kwargs):
+        assert len(str(filename)) < 260
+        observed.append(len(str(filename)))
+        return real(tensors, filename, **kwargs)
+
+    monkeypatch.setattr(run_storage_module, "save_file", reject_legacy_length)
+    controller._write_manifest()
+    controller._check_chunk_storage()
+    controller.commit_chunk(_entry(0), position=0)
+    assert len(observed) == 2
+    record = controller.manifest["chunks"][0]
+    assert len(str(folder / record["filename"])) < 260
+    assert controller._load_entry(record, "same fixed prompt")["seed"] == 100
+    assert not list(folder.glob("*.tmp"))
+
+
+
+@pytest.mark.parametrize("stage", ["rename", "reopen"])
+def test_storage_second_chunk_rename_or_reopen_failure_preserves_previous_raw(tmp_path, monkeypatch, stage):
+    controller, _ = _controller(tmp_path)
+    controller.commit_chunk(_entry(0), position=0)
+    original_manifest = controller._manifest_path().read_bytes()
+    first = controller.manifest["chunks"][0]
+    folder = controller.revision_root / "chunks"
+    original = (folder / first["filename"]).read_bytes()
+    from safetensors import SafetensorError
+
+    real_replace = run_storage_module.os.replace
+    real_open = run_storage_module.safe_open
+
+    def fail_replace(src, dst):
+        if str(dst).endswith("chunk-0002.safetensors"):
+            raise FileNotFoundError(3, "synthetic missing destination")
+        return real_replace(src, dst)
+
+    def fail_open(filename, *args, **kwargs):
+        if str(filename).endswith("chunk-0002.safetensors"):
+            raise SafetensorError("synthetic reopen (os error 3)")
+        return real_open(filename, *args, **kwargs)
+
+    if stage == "rename":
+        monkeypatch.setattr(run_storage_module.os, "replace", fail_replace)
+    else:
+        monkeypatch.setattr(run_storage_module, "safe_open", fail_open)
+    with pytest.raises(RunStorageError, match="chunk 2") as error:
+        controller.commit_chunk(_entry(1), position=1)
+    assert "length=" in str(error.value)
+    assert controller._manifest_path().read_bytes() == original_manifest
+    assert (folder / first["filename"]).read_bytes() == original
+    assert controller._load_entry(first, "same fixed prompt")["seed"] == 100
+    assert not list(folder.glob("*.tmp"))

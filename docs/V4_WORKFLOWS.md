@@ -9,7 +9,7 @@ Start with Standard for text only. Pika and Accelerator share one skater photo.
 1. Start with a ComfyUI build that supports MiniMax H3 and the selected weight formats. The test machine used Core 0.50.0. Check that the **Load CLIP** type list contains `minimax`.
 2. Place a single Continuum package under `ComfyUI/custom_nodes/ComfyUI-H3-Continuum/`. Check that `__init__.py`, `version.py` and `web/` are directly inside it. Keep backups outside `custom_nodes`. Continuum needs no extra pip packages for Standard or Pika.
 3. For Accelerator only, install [KJNodes](https://github.com/kijai/ComfyUI-KJNodes) and [MiniMax H3 Accelerator](https://github.com/skolastick/ComfyUI-MiniMaxH3-Accelerator). Check that your Core and GPU offer `comfy kitchen attention` in **Model Attention Backend**. The tested combination used KJNodes 1.5.6, [Accelerator 1.1.0](https://github.com/skolastick/ComfyUI-MiniMaxH3-Accelerator/commit/9ced63c0434fd7acb5f5c2f359185148824c9907) and comfy-kitchen 0.2.45. Spectrum and SageAttention are optional and absent from both examples.
-4. Install the weights in the next table. Fully restart ComfyUI, then hard-refresh its tab with **Ctrl+F5**. Check the startup log for `H3 Continuum 4.0.0 loaded`.
+4. Install the weights in the next table. Fully restart ComfyUI, then hard-refresh its tab with **Ctrl+F5**. Check the startup log for `H3 Continuum 4.0.1 loaded`.
 
 ## 2. Pick the weights
 
@@ -92,4 +92,4 @@ For Standard and Accelerator, **Saved sequence is complete** appears after the s
 
 For a new project, reopen a fresh example or give it a different Run Name. Do not share a Run Name across unrelated jobs. Keep `output/h3_continuum/runs/` intact. Changing temporary storage does not move this folder.
 
-[Prompt examples](PROMPT_EXAMPLES.md) · [Savepoints](TAKE_WALKTHROUGH.md) · [Second Pass](SECOND_PASS_GUIDE.md) · [What was tested](RELEASE_NOTES_V400.md)
+[Prompt examples](PROMPT_EXAMPLES.md) · [Savepoints](TAKE_WALKTHROUGH.md) · [Second Pass](SECOND_PASS_GUIDE.md) · [What was tested](RELEASE_NOTES_V401.md)

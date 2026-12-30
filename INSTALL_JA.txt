@@ -1,4 +1,4 @@
-H3 Continuum 4.0.0 — V4ワークフローの導入
+H3 Continuum 4.0.1 — V4ワークフローの導入
 
 標準版とPika版はComfyUI標準ノードとContinuumで使用できます。Accelerator版は追加ノードが必要です。
 モデル名、配布元、配置先、実際の接続画面は docs/V4_WORKFLOWS_JA.md を参照してください。
@@ -8,7 +8,7 @@ H3 Continuum 4.0.0 — V4ワークフローの導入
    __init__.py、version.py、web/ が同じ階層にあることを確認してください。
    旧版を退避する場合は custom_nodes の外に置き、複数の版を同時に読み込ませないでください。
 3. モデルを配置します。すでに共有フォルダーを使っているときは各ローダーで実際のファイルを選んでください。
-4. ComfyUIを完全に再起動し、起動ログの H3 Continuum 4.0.0 loaded を確認します。
+4. ComfyUIを完全に再起動し、起動ログの H3 Continuum 4.0.1 loaded を確認します。
    ブラウザーはCtrl+F5で再読み込みしてください。
 5. examples/workflows/MiniMax_H3_Continuum_V4.zip を展開します。標準版は画像不要です。
    展開したJSONを新しいキャンバスで開いてください。ZIPの読み込みは不要です。
@@ -22,7 +22,7 @@ V4でも画面上のSampler V3.9とReference Images V3.9は従来の名前です
 既存のワークフローと保存済みTakeを使う場合は、これまでのモデルと外部ノードを維持してください。
 ComfyUI/output/h3_continuum/runs/ は削除・上書きしないでください。
 
-4.0.0の入手先はGitHub Releaseです。Registryへの再送信は保留しています。
-README_JA.md と docs/RELEASE_NOTES_V400.md に今回の確認範囲を記載しています。
+4.0.1の入手先はGitHub Releaseです。Registryへの再送信は保留しています。
+README_JA.md と docs/RELEASE_NOTES_V401.md に今回の確認範囲を記載しています。
 旧版の資料は docs/PREVIOUS_VERSIONS.md にまとめました。
 旧版の導入記録 https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/blob/907e7282ce1d6f6efc7d3bdf7d19414238f43a0d/INSTALL_JA.txt

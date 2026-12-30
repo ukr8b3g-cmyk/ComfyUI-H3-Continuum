@@ -9,8 +9,8 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-EXPECTED_VERSION = "4.0.0"
-PREVIOUS_RELEASE = "3.10.4"
+EXPECTED_VERSION = "4.0.1"
+PREVIOUS_RELEASE = "4.0.0"
 
 
 def test_release_metadata_is_consistent():
@@ -41,7 +41,7 @@ def test_version_and_setup_links_do_not_advertise_a_different_package(name):
     text = (ROOT / name).read_text(encoding="utf-8")
     assert f"H3 Continuum {EXPECTED_VERSION}" in text.splitlines()[0]
     assert "V4" in text.splitlines()[0]
-    assert "docs/RELEASE_NOTES_V400.md" in text
+    assert f"docs/RELEASE_NOTES_V{EXPECTED_VERSION.replace('.', '')}.md" in text
     assert "docs/PREVIOUS_VERSIONS.md" in text
     for version in re.findall(r"(?:releases/download/v|comfy node install comfyui-h3-continuum@)([0-9.]+)", text):
         assert version == EXPECTED_VERSION

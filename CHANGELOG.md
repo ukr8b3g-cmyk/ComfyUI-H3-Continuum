@@ -1,6 +1,11 @@
 # Changelog
 
-## Unreleased — Lightweight V4 examples
+## 4.0.1 — Run Storage path reliability
+
+- Shortened new raw chunk filenames and atomic temporary filenames without changing Run identities, manifest schema, tensor metadata, or existing Takes. Legacy filenames remain readable.
+- Check the actual raw destination with a tiny CPU safetensors write, rename and reopen before sampling. Report the attempted storage path and length on write or reopen failures; preserve the primary error if interruption bookkeeping also fails.
+
+### Lightweight V4 examples
 
 Standard starts from text at 512 × 288. Pika and Accelerator share one WebP. Both READMEs link to the combined archive and play the five videos inline.
 

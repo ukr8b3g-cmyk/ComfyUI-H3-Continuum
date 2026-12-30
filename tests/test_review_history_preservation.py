@@ -356,3 +356,47 @@ def test_existing_but_unverifiable_destination_is_not_new(tmp_path, invalid):
         with _open(tmp_path, contract) as controller:
             _prepare(controller, contract)
     assert files() == before
+
+
+
+@pytest.mark.parametrize("stage", ["preflight", "rename", "reopen"])
+def test_path_failure_during_continue_preserves_canonical_take(tmp_path, monkeypatch, stage):
+    old, contract, manager, project_id, point = _saved(tmp_path)
+    before = _fingerprints(old)
+    saved = manager.prepare(project_id, point)
+    previous_head = cases._project(old)["canonical_head_revision_id"]
+    c = _open(tmp_path, contract)
+    actual_save = rs.save_file
+    actual_replace = rs.os.replace
+    actual_open = rs.safe_open
+
+    def reject_probe(tensors, filename, **kwargs):
+        if "probe" in tensors:
+            raise rs.SafetensorError("synthetic (os error 3)")
+        return actual_save(tensors, filename, **kwargs)
+
+    def reject_replace(src, dst):
+        if str(dst).endswith("chunk-0002.safetensors"):
+            raise FileNotFoundError(3, "synthetic missing destination")
+        return actual_replace(src, dst)
+
+    def reject_open(filename, *args, **kwargs):
+        if str(filename).endswith("chunk-0002.safetensors"):
+            raise rs.SafetensorError("synthetic (os error 3)")
+        return actual_open(filename, *args, **kwargs)
+
+    if stage == "preflight":
+        monkeypatch.setattr(rs, "save_file", reject_probe)
+    with pytest.raises(rs.RunStorageError, match="preflight|chunk 2"):
+        with c:
+            _prepare(c, contract)
+            if stage == "rename":
+                monkeypatch.setattr(rs.os, "replace", reject_replace)
+            elif stage == "reopen":
+                monkeypatch.setattr(rs, "safe_open", reject_open)
+            c.commit_group((cases._entry(1, contract),), positions=(1,))
+    assert _fingerprints(old) == before
+    assert manager.prepare(project_id, point) == saved
+    assert cases._project(old)["canonical_head_revision_id"] == previous_head
+    assert c.manifest["status"] == "interrupted"
+    assert len(c.manifest["chunks"]) == 1

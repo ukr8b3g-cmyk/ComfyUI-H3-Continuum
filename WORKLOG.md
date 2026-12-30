@@ -1,5 +1,11 @@
 # Public development log
 
+## Run Storage path reliability
+
+Investigated two reports of Windows safetensors serialization failing with os error 3. The previous short-Run-Name workaround is evidence of a path-related issue, not proof of the latest reporter's root cause. New transaction names omit the redundant revision ID in the basename and keep the existing manifest references, metadata, and atomic publication. Preflight writes, renames and opens a tiny CPU tensor in the selected revision's chunks directory; failure reports the actual destination. No saved Run or Take migration, workflow changes, or required dependency changes.
+
+Windows CPU regression checks: 206 tests passed across raw storage, transaction crash recovery, Review, project manager, reference storage and V4 workflow suites; three additional canonical-Take fault-injection checks passed for preflight, rename and reopen. The long-path boundary fixture exercised real safetensors writes, rename and reopen. GPU sampling and the reporter's environment were not tested. Full Windows CPU rerun for release 4.0.1 (CUDA disabled): 2,059 passed, 477 skipped, 0 failed in 210.37 seconds.
+
 ## Lightweight V4 examples
 
 Checked all three graphs through Chrome load and reload on CPU. Verified the shared WebP, JSON copies and ZIP contents. The original 4.0.0 GPU results refer to the original inputs. No new sampling run.

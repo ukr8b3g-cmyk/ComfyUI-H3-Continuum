@@ -39,4 +39,4 @@ jobs:
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
           python -m pip install numpy safetensors pytest psutil aiohttp
       - name: Windows file-backed and temporary storage regressions
-        run: python -m pytest -q -p no:cacheprovider tests/test_temporary_storage.py tests/test_storage_api.py tests/test_p20_file_backed_tensor_poc.py tests/test_p22_file_backed_buffer.py tests/decode_cache tests/test_project_manager.py tests/test_project_manager_api.py tests/test_project_manager_bridge.py tests/test_project_manager_panel.py
+        run: python -m pytest -q -p no:cacheprovider tests/test_v31_run_storage.py tests/test_runtime_redesign_r5_transactions.py tests/test_review_history_preservation.py tests/test_temporary_storage.py tests/test_storage_api.py tests/test_p20_file_backed_tensor_poc.py tests/test_p22_file_backed_buffer.py tests/decode_cache tests/test_project_manager.py tests/test_project_manager_api.py tests/test_project_manager_bridge.py tests/test_project_manager_panel.py

@@ -1,8 +1,10 @@
-# ComfyUI-H3-Continuum 4.0.0 — V4
+# ComfyUI-H3-Continuum 4.0.1 — V4
 
-[English](README.md) · [本体ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v4.0.0/ComfyUI-H3-Continuum-v4.0.0.zip) · [導入とモデル](docs/V4_WORKFLOWS_JA.md) · [リリースノート](docs/RELEASE_NOTES_V400.md) · [以前のワークフロー](docs/PREVIOUS_VERSIONS.md)
+[English](README.md) · [本体ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v4.0.1/ComfyUI-H3-Continuum-v4.0.1.zip) · [導入とモデル](docs/V4_WORKFLOWS_JA.md) · [リリースノート](docs/RELEASE_NOTES_V401.md) · [以前のワークフロー](docs/PREVIOUS_VERSIONS.md)
 
 **気に入った最初の5秒を残して、続きを何度でも試せます。** MiniMax H3の動画を短い区間（チャンク）に分け、映像と音声を確認しながらつなげます。各区間で生成した候補を「Take」と呼びます。
+
+**4.0.1の変更点**　Run Storageのファイル名を短縮し、生成前の保存先確認とエラー表示を改善しました。既存のRunとTakeは維持します。
 
 **4.0.0の変更点**　保存履歴を読み込めないときの上書きを防ぎ、外部シードやKitchen、Spectrum、KJを使った継続処理を改善しました。MiniMax H3 Acceleratorも任意で使えます。
 ## 氷上の5秒を作る
@@ -118,7 +120,7 @@ https://github.com/user-attachments/assets/c290381b-4694-459c-a697-c9cfbfc99d3b
 
 - **同じ動作を繰り返す。** 1回目から2つの見出しを同じ文章に入れ、後半は前半の終了姿勢から次の動作を書きます。`Regenerate From` は `Auto` を確認します。
 - **Takeが読み取り専用になる。** Render Historyの理由を確認してください。元のTakeは残し、新しいRunで標準版を試すか、[プレビューの接続](docs/V4_WORKFLOWS_JA.md)を確認します。既に再利用不可のTakeは、更新しても自動で再利用可能にはなりません。
-- **保存できない。** `output/h3_continuum/runs/` の空き容量とアクセス権を確認します。一時ストレージとは別の場所です。元のドライブが使えることを確認してから再試行してください。
+- **保存できない。** `output/h3_continuum/runs/` の空き容量とアクセス権を確認します。一時ストレージとは別の場所です。元のドライブが使えることを確認してから再試行してください。 Windowsで `os error 3` が出る場合は、新しいRunで短いRun Nameを指定するか、出力先を短いパスにしてください。既存Takeは削除しないでください。修正版は生成前に実際の保存先を確認し、失敗時にパスを表示します。
 - **後半ほど暗くなる。** 明るさの変化、台詞の抜け、細部の劣化が起きることがあります。次へ進む前に継ぎ目を確認し、気になる区間は別のTakeを試してください。
 
 [導入・配線の詳細](docs/V4_WORKFLOWS_JA.md) · [参照画像](docs/V39_REFERENCE_INLINE.md) · [Second Pass](docs/SECOND_PASS_GUIDE_JA.md) · [不具合の報告](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/issues)

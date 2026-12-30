@@ -1,4 +1,4 @@
-H3 Continuum 4.0.0 — V4ワークフロー
+H3 Continuum 4.0.1 — V4ワークフロー
 
 標準版とAccelerator版の初期設定は5秒を2チャンク、24fps、Review Each Chunkです。
 最初に両チャンクの指示を入力します。前半に満足したら Use it and continue を選び、もう一度 Run を押します。
@@ -18,6 +18,6 @@ Accelerator版　MiniMax_H3_Continuum_V4_Accelerator.zip
 新規の公開ノードはありません。保存済みのTakeは引き続き参照でき、再利用には従来の互換性判定が必要です。
 速度や長尺での画質を保証するものではありません。
 
-README_JA.md、docs/V4_WORKFLOWS_JA.md、docs/RELEASE_NOTES_V400.md
+README_JA.md、docs/V4_WORKFLOWS_JA.md、docs/RELEASE_NOTES_V401.md
 旧版一覧 docs/PREVIOUS_VERSIONS.md
 旧版のパッケージ記録 https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/blob/907e7282ce1d6f6efc7d3bdf7d19414238f43a0d/PACKAGE_INFO_JA.txt

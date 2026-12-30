@@ -24,6 +24,8 @@ The video shows an earlier workflow. For the three V4 layouts and the current Re
 
 ## Package archive · パッケージの記録
 
+[4.0.0 release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v4.0.0) · [4.0.0 ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v4.0.0/ComfyUI-H3-Continuum-v4.0.0.zip) · [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v4.0.0/SHA256SUMS.txt)
+
 [3.10.4 release](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/tag/v3.10.4) · [3.10.4 ZIP](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.10.4/ComfyUI-H3-Continuum-v3.10.4.zip) · [SHA256SUMS.txt](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v3.10.4/SHA256SUMS.txt)
 
 - [3.10.4](RELEASE_NOTES_V3104.md) · [3.10.3](RELEASE_NOTES_V3103.md) · [3.10.2](RELEASE_NOTES_V3102.md) · [3.10.1](RELEASE_NOTES_V3101.md) · [3.10.0](RELEASE_NOTES_V3100.md)

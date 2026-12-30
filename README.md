@@ -1,8 +1,10 @@
-# ComfyUI-H3-Continuum 4.0.0 — V4
+# ComfyUI-H3-Continuum 4.0.1 — V4
 
-[日本語](README_JA.md) · [Download 4.0.0](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v4.0.0/ComfyUI-H3-Continuum-v4.0.0.zip) · [Setup and models](docs/V4_WORKFLOWS.md) · [Release notes](docs/RELEASE_NOTES_V400.md) · [Earlier workflows](docs/PREVIOUS_VERSIONS.md)
+[日本語](README_JA.md) · [Download 4.0.1](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/releases/download/v4.0.1/ComfyUI-H3-Continuum-v4.0.1.zip) · [Setup and models](docs/V4_WORKFLOWS.md) · [Release notes](docs/RELEASE_NOTES_V401.md) · [Earlier workflows](docs/PREVIOUS_VERSIONS.md)
 
 **Keep your first five seconds. Try another take of what comes next.** Continuum lets you build a MiniMax H3 video in sections called *chunks*. Review a section, keep a *Take* you like, then continue the motion and audio from that point.
+
+**New in 4.0.1** — Shorter Run Storage filenames, real preflight checks and readable path errors. Existing Runs and Takes are preserved.
 
 **New in 4.0.0** — Continuum protects saved Takes when a history read fails, improves continuation with external seeds, Kitchen, Spectrum and KJ, and supports the optional MiniMax H3 Accelerator.
 ## Across the ice in five seconds
@@ -118,7 +120,7 @@ To name a favorite Take, turn on the optional [Project / Take Manager](docs/TAKE
 
 - **The action repeats.** Make sure both headers were in the same prompt at the first Queue. Describe the next action, keeping the previous end pose. Check that `Regenerate From` is `Auto`.
 - **The Take is read-only.** Open Render History and check the reason. Keep the original Take. Compare a new Run with the Standard graph or [check the preview wiring](docs/V4_WORKFLOWS.md). A new version cannot make previously unverified Takes reusable automatically.
-- **Saving fails.** Check free space and access to `output/h3_continuum/runs/`. Temporary storage is separate. Stop and check that the original drive is available before starting again.
+- **Saving fails.** Check free space and access to `output/h3_continuum/runs/`. Temporary storage is separate. Stop and check that the original drive is available before starting again. If Windows reports `os error 3`, try a short Run Name in a fresh Run or a shorter output path; preserve existing Takes. The updated source tests the actual raw destination before sampling and reports the attempted path.
 - **Later chunks get darker.** Inspect transitions before continuing. A change in brightness, a missed line or loss of detail can still occur. Test a new Take of the affected section before building on it.
 
 [Detailed setup](docs/V4_WORKFLOWS.md) · [Reference images](docs/V39_REFERENCE_INLINE.md) · [Second Pass](docs/SECOND_PASS_GUIDE.md) · [Issues](https://github.com/ukr8b3g-cmyk/ComfyUI-H3-Continuum/issues)

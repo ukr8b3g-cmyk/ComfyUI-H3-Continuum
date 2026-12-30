@@ -9,6 +9,7 @@ import hashlib
 import functools
 import inspect
 import json
+import logging
 import marshal
 import os
 import re
@@ -23,7 +24,7 @@ from types import MappingProxyType
 from typing import Any, Mapping
 
 import torch
-from safetensors import safe_open
+from safetensors import SafetensorError, safe_open
 from safetensors.torch import save_file
 
 from .accelerator_signature import ACCELERATOR_REASON, accelerator_signature
@@ -102,6 +103,28 @@ _ADDRESS = re.compile(r"0x[0-9a-fA-F]+")
 
 class RunStorageError(RuntimeError):
     pass
+
+
+def _storage_write_error(operation: str, path: Path, exc: BaseException) -> RunStorageError:
+    # Report the actual destination, not only the Rust serializer's generic I/O error.
+    destination = os.path.abspath(str(path))
+    return RunStorageError(
+        f"Run Storage {operation} failed: path={destination!r} "
+        f"(length={len(destination)}); parent={str(path.parent)!r}; "
+        f"{type(exc).__name__}: {exc}. Check that the output drive and parent "
+        "directory are available and writable. On Windows, try a shorter "
+        "ComfyUI output directory or a short Run Name for a new Run. "
+        "Do not delete existing Takes."
+    )
+
+
+def _cleanup_storage_temp(path: Path) -> None:
+    try:
+        path.unlink(missing_ok=True)
+    except OSError:
+        # Do not hide the original save failure if the drive vanished.
+        logging.getLogger(__name__).warning("Cannot remove Run Storage temporary file %s", path,
+                                            exc_info=True)
 
 
 class _RunReadUnavailable(RunStorageError):
@@ -425,9 +448,9 @@ def _replace_json_atomically(temporary: Path, destination: Path) -> None:
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(f".{path.name}.{uuid.uuid4().hex}.tmp")
     try:
+        path.parent.mkdir(parents=True, exist_ok=True)
         with temporary.open("w", encoding="utf-8", newline="\n") as handle:
             json.dump(payload, handle, ensure_ascii=False, sort_keys=True, indent=2)
             handle.write("\n")
@@ -435,9 +458,10 @@ def _write_json(path: Path, payload: dict[str, Any]) -> None:
             os.fsync(handle.fileno())
         _replace_json_atomically(temporary, path)
         _fsync_dir(path.parent)
+    except OSError as exc:
+        raise _storage_write_error("manifest write", path, exc) from exc
     finally:
-        if temporary.exists():
-            temporary.unlink()
+        _cleanup_storage_temp(temporary)
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -1730,7 +1754,7 @@ class _RunLock:
             if stream is not None:
                 stream.close()
             if isinstance(exc, OSError):
-                raise RunStorageError("Run Storage is locked or its guard is unavailable") from exc
+                raise _storage_write_error("lock guard (locked or unavailable)", guard_path, exc) from exc
             raise
         self._guard = stream
 
@@ -1744,7 +1768,10 @@ class _RunLock:
     def acquire(self) -> None:
         if self.acquired or self._guard is not None:
             raise RunStorageError("Run Storage lock is already acquired")
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise _storage_write_error("run directory creation", self.path.parent, exc) from exc
         self._acquire_guard()
         try:
             self._acquire_owner()
@@ -2028,13 +2055,24 @@ class RunStorageController:
                 # Rebuild the index from durable files, without reopening a seal.
                 self._manifest_snapshot = None
                 self._write_project()
+        except Exception:
+            # A missing output drive can also make interruption bookkeeping fail.
+            # Preserve the primary error (and the last durable manifest) for retry.
+            if exc is None:
+                raise
+            logging.getLogger(__name__).exception("Run Storage interruption bookkeeping failed")
         finally:
             if self.context_token is not None:
                 _ACTIVE.reset(self.context_token)
                 self.context_token = None
             self._manifest_snapshot = None
             self._plan_import = None
-            self.lock.release()
+            try:
+                self.lock.release()
+            except Exception:
+                if exc is None:
+                    raise
+                logging.getLogger(__name__).exception("Run Storage lock release failed")
 
     def _manifest_path(self) -> Path:
         if self.revision_root is None:
@@ -3644,6 +3682,8 @@ class RunStorageController:
                 effective_reroll_nonce=int(effective_nonce),
             )
         self._write_manifest()
+        if len(best_entries) < len(hashes) or self._plan_import is not None:
+            self._check_chunk_storage()
         if self._plan_import is not None:
             best_records = self._adopt_plan_prefix(self._plan_import)
             self._plan_import = None
@@ -3716,6 +3756,28 @@ class RunStorageController:
                 physical_group=int(unit["physical_group"]),
             )
         )
+
+    def _check_chunk_storage(self) -> None:
+        """Test the actual raw destination before GPU work, without touching a Take."""
+        chunks_root = self.revision_root / "chunks"
+        token = uuid.uuid4().hex
+        temporary = chunks_root / f".{token}.tmp"
+        # Match or exceed the new raw filename length; never publish a probe as a raw.
+        target = chunks_root / f".probe-{token}-chunk-0001.storage-test"
+        try:
+            chunks_root.mkdir(parents=True, exist_ok=True)
+            save_file({"probe": torch.zeros(1, dtype=torch.uint8, device="cpu")}, str(temporary))
+            _fsync_file(temporary)
+            os.replace(temporary, target)
+            with safe_open(str(target), framework="pt", device="cpu") as handle:
+                if set(handle.keys()) != {"probe"} or handle.get_tensor("probe").numel() != 1:
+                    raise RunStorageError(f"Run Storage preflight verification failed: {target}")
+            _fsync_dir(chunks_root)
+        except (OSError, SafetensorError) as exc:
+            raise _storage_write_error(f"preflight (destination={target})", temporary, exc) from exc
+        finally:
+            _cleanup_storage_temp(temporary)
+            _cleanup_storage_temp(target)
 
     def commit_chunk(self, entry: dict[str, Any], *, position: int) -> None:
         """Compatibility entry point for one-logical-chunk physical groups."""
@@ -3791,7 +3853,10 @@ class RunStorageController:
             self._preserve_manifest = False
             self.generated_count = 0
         chunks_root = self.revision_root / "chunks"
-        chunks_root.mkdir(parents=True, exist_ok=True)
+        try:
+            chunks_root.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise _storage_write_error("chunk directory creation", chunks_root, exc) from exc
         revision_id = str(self.revision_id or "")
         if not revision_id or not re.fullmatch(r"[A-Za-z0-9._-]+", revision_id):
             raise RunStorageError("Run Storage revision id is invalid for raw storage")
@@ -3801,11 +3866,12 @@ class RunStorageController:
             validated_entries, position_values, strict=True
         ):
             filename = (
-                f"rev-{revision_id}-txn-{transaction_id}-"
-                f"chunk-{position + 1:04d}.safetensors"
+                f"r-txn-{transaction_id}-chunk-{position + 1:04d}.safetensors"
             )
+            # The revision is already encoded by the parent directory and metadata.
+            # Old filenames remain readable from their manifest; never rename old raws.
             target = chunks_root / filename
-            temporary = chunks_root / f".{filename}.{uuid.uuid4().hex}.tmp"
+            temporary = chunks_root / f".{uuid.uuid4().hex}.tmp"
             if target.exists():
                 raise RunStorageError(
                     f"immutable Run Storage raw already exists: {filename}"
@@ -3822,33 +3888,39 @@ class RunStorageController:
                 })
                 _fsync_file(temporary)
                 os.replace(temporary, target)
+            except (OSError, SafetensorError) as exc:
+                raise _storage_write_error(
+                    f"chunk {position + 1} save (destination={target})", temporary, exc
+                ) from exc
             finally:
-                if temporary.exists():
-                    temporary.unlink()
-            file_size = target.stat().st_size
-            file_sha256 = _file_sha256(target)
-            with safe_open(str(target), framework="pt", device="cpu") as handle:
-                if set(handle.keys()) != {"audio", "video"}:
-                    raise RunStorageError(
-                        f"persisted physical group tensors are invalid: {filename}"
-                    )
-                metadata = handle.metadata() or {}
+                _cleanup_storage_temp(temporary)
+            try:
+                file_size = target.stat().st_size
+                file_sha256 = _file_sha256(target)
+                with safe_open(str(target), framework="pt", device="cpu") as handle:
+                    if set(handle.keys()) != {"audio", "video"}:
+                        raise RunStorageError(
+                            f"persisted physical group tensors are invalid: {filename}"
+                        )
+                    metadata = handle.metadata() or {}
+                    if (
+                        metadata.get("h3_continuum_run_storage")
+                        != str(RUN_STORAGE_SCHEMA_VERSION)
+                        or metadata.get("revision_id") != revision_id
+                        or metadata.get("chunk_number") != str(position + 1)
+                    ):
+                        raise RunStorageError(
+                            f"persisted physical group metadata is invalid: {filename}"
+                        )
                 if (
-                    metadata.get("h3_continuum_run_storage")
-                    != str(RUN_STORAGE_SCHEMA_VERSION)
-                    or metadata.get("revision_id") != revision_id
-                    or metadata.get("chunk_number") != str(position + 1)
+                    target.stat().st_size != file_size
+                    or _file_sha256(target) != file_sha256
                 ):
                     raise RunStorageError(
-                        f"persisted physical group metadata is invalid: {filename}"
+                        f"persisted physical group SHA-256 verification failed: {filename}"
                     )
-            if (
-                target.stat().st_size != file_size
-                or _file_sha256(target) != file_sha256
-            ):
-                raise RunStorageError(
-                    f"persisted physical group SHA-256 verification failed: {filename}"
-                )
+            except (OSError, SafetensorError) as exc:
+                raise _storage_write_error(f"chunk {position + 1} reopen/verify", target, exc) from exc
             storage_entry = dict(validated)
             storage_entry["sequence_index"] = position
             new_records.append({

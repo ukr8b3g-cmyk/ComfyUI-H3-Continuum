@@ -1,6 +1,6 @@
-H3 Continuum 4.0.0 — V4 validation scope
+H3 Continuum 4.0.1 — V4 validation scope
 
-Use docs/RELEASE_NOTES_V400.md for the test matrix and limits of this release.
+Use docs/RELEASE_NOTES_V401.md for the test matrix and limits of this release.
 The V4 examples are MiniMax_H3_Continuum_V4.zip, MiniMax_H3_Continuum_V4_Pika.zip and MiniMax_H3_Continuum_V4_Accelerator.zip.
 Each ZIP includes an exact copy of the gallery graph and any required input. Standard has none. Pika and Accelerator share alpine-skater.webp. No model weights are distributed.
 
@@ -11,6 +11,7 @@ All previously shipped workflow files are retained. Public node IDs and saved fo
 
 MANIFEST.sha256 covers the source payload. REGISTRY_MANIFEST.sha256 covers the staged Registry files.
 Local package checks are separate from GitHub Actions, a published Release and Registry acceptance.
+4.0.1 Windows CPU full regression rerun: 2,059 passed, 477 skipped, 0 failed. GPU sampling and the reporter's installation were not retested.
 The Registry submission remains on hold.
 
 Earlier results are under docs/PREVIOUS_VERSIONS.md.

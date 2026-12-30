@@ -9,7 +9,7 @@
 1. MiniMax H3と使用する量子化形式に対応するComfyUIを用意します。今回の検証はCore 0.50.0です。**Load CLIP** のtypeに `minimax` があることを確認します。
 2. Continuumのフォルダーは `ComfyUI/custom_nodes/ComfyUI-H3-Continuum/` に1つだけ置きます。直下に `__init__.py`、`version.py`、`web/` があることを確認してください。旧版のバックアップは `custom_nodes` の外へ置きます。標準版とPika版でContinuum専用の追加pipパッケージは不要です。
 3. Accelerator版では [KJNodes](https://github.com/kijai/ComfyUI-KJNodes) と [MiniMax H3 Accelerator](https://github.com/skolastick/ComfyUI-MiniMaxH3-Accelerator) も導入します。**Model Attention Backend** で `comfy kitchen attention` を選べる環境が必要です。検証にはKJNodes 1.5.6、[Accelerator 1.1.0](https://github.com/skolastick/ComfyUI-MiniMaxH3-Accelerator/commit/9ced63c0434fd7acb5f5c2f359185148824c9907)、comfy-kitchen 0.2.45を使用しました。今回の2本にSpectrum、SageAttentionは不要です。
-4. 下表のモデルを配置し、ComfyUIを完全に再起動します。ブラウザーも **Ctrl+F5** で更新します。起動ログで `H3 Continuum 4.0.0 loaded` を確認してください。
+4. 下表のモデルを配置し、ComfyUIを完全に再起動します。ブラウザーも **Ctrl+F5** で更新します。起動ログで `H3 Continuum 4.0.1 loaded` を確認してください。
 
 ## 2. モデルを選ぶ
 
@@ -92,4 +92,4 @@
 
 別作品は元の作例を改めて開くか、別のRun Nameで始めてください。異なる作品でRun Nameを共有すると履歴が混ざります。`output/h3_continuum/runs/` はTakeの保存先です。一時ストレージの設定を変えてもここは移動しません。
 
-[プロンプトの作例](PROMPT_EXAMPLES_JA.md) · [名前付き保存点](TAKE_WALKTHROUGH_JA.md) · [Second Pass](SECOND_PASS_GUIDE_JA.md) · [検証範囲](RELEASE_NOTES_V400.md)
+[プロンプトの作例](PROMPT_EXAMPLES_JA.md) · [名前付き保存点](TAKE_WALKTHROUGH_JA.md) · [Second Pass](SECOND_PASS_GUIDE_JA.md) · [検証範囲](RELEASE_NOTES_V401.md)
